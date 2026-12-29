@@ -1,16 +1,23 @@
 ---
-import { withBase } from '../lib/os';
+import { getCollection } from 'astro:content';
+import BrandMark from './BrandMark.astro';
+import { getLatestVerifiedDate, withBase } from '../lib/os';
 
 const base = import.meta.env.BASE_URL;
+const entries = await getCollection('os');
+const lastVerified = getLatestVerifiedDate(entries);
 ---
 
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
       <div>
-        <div class="footer-heading">isohub</div>
+        <div class="footer-brand">
+          <BrandMark size={20} monochrome={true} />
+          <span>isohub</span>
+        </div>
         <p class="small measure mb-3">
-          A static reference directory linking to official operating system downloads,
+          Static reference directory linking to official operating system downloads,
           lifecycle dates, and practical installation guides. isohub does not host or mirror ISO files.
         </p>
         <p class="xs muted mb-0">
@@ -47,7 +54,7 @@ const base = import.meta.env.BASE_URL;
     <div class="footer-bottom">
       <span>MIT License · Built with Astro (static, no tracking cookies)</span>
       <span>
-        Data last verified: <span class="mono">2026-12-29</span> ·
+        Data verified: <span class="mono">{lastVerified}</span> ·
         <a href="https://github.com/Rudra4451/isohub" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
       </span>
     </div>

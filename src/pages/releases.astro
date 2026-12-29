@@ -1,21 +1,29 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatDate, getSupportInfo, sortPrimaryFirst, withBase } from '../lib/os';
+import {
+  formatDate,
+  getLatestVerifiedDate,
+  getSupportInfo,
+  getTimelineSpan,
+  sortPrimaryFirst,
+  withBase,
+} from '../lib/os';
 
 const base = import.meta.env.BASE_URL;
 const entries = sortPrimaryFirst(await getCollection('os'));
+const lastVerified = getLatestVerifiedDate(entries);
 ---
 
 <BaseLayout
   title="Release & End-of-Support Tracker"
-  description="Track current versions, release dates, and end-of-support timelines for Windows, Ubuntu, Linux Mint, macOS, and major Linux distributions."
+  description="Track current versions, release dates, and end-of-support timelines with visual 2024–2032 support bars."
 >
   <section class="section-tight section-band">
     <div class="container">
       <h1 class="measure">Release &amp; End-of-Support Tracker</h1>
       <p class="measure mb-0">
-        Lifecycle dates generated directly from the isohub catalog (last verified <span class="mono">2026-12-29</span>).
+        Lifecycle timelines generated directly from the validated catalog (verified <span class="mono">{lastVerified}</span>).
       </p>
     </div>
   </section>
@@ -36,24 +44,32 @@ const entries = sortPrimaryFirst(await getCollection('os'));
             <tr>
               <th scope="col">Operating System</th>
               <th scope="col">Version</th>
-              <th scope="col">Released</th>
-              <th scope="col">End of Standard Support</th>
+              <th scope="col">Lifecycle (2024 to 2032)</th>
+              <th scope="col">End of Support</th>
               <th scope="col">Status</th>
-              <th scope="col">Notes</th>
             </tr>
           </thead>
           <tbody>
             {entries.map((entry) => {
               const os = entry.data;
               const info = getSupportInfo(os);
+              const span = getTimelineSpan(os);
               const badgeClass =
                 info.status === 'ended'
                   ? 'badge badge-err'
                   : info.status === 'ending-soon'
-                    ? 'badge badge-warn'
+                    ? 'badge badge-signal'
                     : info.status === 'supported'
                       ? 'badge badge-ok'
                       : 'badge';
+              const barColor =
+                info.status === 'ended'
+                  ? '#B91C1C'
+                  : info.status === 'ending-soon'
+                    ? '#FFD43B'
+                    : info.status === 'supported'
+                      ? '#16A34A'
+                      : '#2B45FF';
               const filterBucket = info.status === 'unscheduled' ? 'rolling' : info.status;
               return (
                 <tr data-status-row={filterBucket}>
@@ -62,10 +78,23 @@ const entries = sortPrimaryFirst(await getCollection('os'));
                     <div class="xs muted">{os.vendor}</div>
                   </td>
                   <td class="mono">{os.version}{os.codename ? ` (${os.codename})` : ''}</td>
-                  <td>{formatDate(os.releaseDate)}</td>
-                  <td>{formatDate(os.endOfSupport)}</td>
+                  <td class="timeline-cell">
+                    <div class="timeline-axis" aria-hidden="true">
+                      <span>2024</span>
+                      <span>2028</span>
+                      <span>2032</span>
+                    </div>
+                    <svg class="timeline-svg" viewBox="0 0 100 12" preserveAspectRatio="none" aria-label={`Support span for ${os.name}`}>
+                      <rect x="0" y="2" width="100" height="8" rx="2" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="0.6" />
+                      <rect x={span.leftPct} y="2" width={span.widthPct} height="8" rx="2" fill={barColor} />
+                      <line x1={span.todayPct} y1="0" x2={span.todayPct} y2="12" stroke="var(--ink)" stroke-width="1" />
+                    </svg>
+                  </td>
+                  <td>
+                    <div>{formatDate(os.endOfSupport)}</div>
+                    <div class="xs muted">Released {formatDate(os.releaseDate)}</div>
+                  </td>
                   <td><span class={badgeClass}>{info.label}</span></td>
-                  <td class="small">{os.supportNote}</td>
                 </tr>
               );
             })}

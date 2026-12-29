@@ -71,6 +71,11 @@ const base = import.meta.env.BASE_URL;
           </p>
         </article>
       </div>
+
+      <nav class="guide-related" aria-label="Related guides">
+        <a href={withBase('guides/dual-boot/', base)}>Previous: Dual-booting safely</a>
+        <a href={withBase('verify/', base)}>Open SHA-256 verifier</a>
+      </nav>
     </div>
   </section>
 </BaseLayout>

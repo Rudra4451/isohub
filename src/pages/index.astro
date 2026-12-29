@@ -2,10 +2,17 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OsLogo from '../components/OsLogo.astro';
-import { formatDate, getSupportInfo, sortPrimaryFirst, withBase } from '../lib/os';
+import {
+  formatDate,
+  getLatestVerifiedDate,
+  getSupportInfo,
+  sortPrimaryFirst,
+  withBase,
+} from '../lib/os';
 
 const base = import.meta.env.BASE_URL;
 const allEntries = sortPrimaryFirst(await getCollection('os'));
+const lastVerified = getLatestVerifiedDate(allEntries);
 const byId = new Map(allEntries.map((e) => [e.data.id, e.data]));
 
 const selectorIds = ['windows-11', 'ubuntu', 'linux-mint', 'macos', 'fedora'];
@@ -27,16 +34,16 @@ const distributionLabels: Record<string, string> = {
 const selectorItems = selectorIds
   .map((id) => byId.get(id))
   .filter((x): x is NonNullable<typeof x> => Boolean(x))
-  .map((os) => {
+  .map((os, index) => {
     const info = getSupportInfo(os);
     return {
+      index: String(index + 1).padStart(2, '0'),
       id: os.id,
       name: os.name,
       shortName: os.shortName,
       vendor: os.vendor,
       version: os.version,
       codename: os.codename ?? '',
-      summary: os.summary,
       ram: `${os.requirements.ramMinGb} GB min`,
       storage: `${os.requirements.storageMinGb} GB min`,
       tpm:
@@ -49,7 +56,11 @@ const selectorItems = selectorIds
       license: os.licenseLabel,
       supportLabel: info.label,
       supportStatus: info.status,
-      endOfSupport: os.endOfSupport ? formatDate(os.endOfSupport) : os.version === 'Rolling' ? 'Rolling' : 'Unscheduled',
+      endOfSupport: os.endOfSupport
+        ? formatDate(os.endOfSupport)
+        : os.version === 'Rolling'
+          ? 'Rolling'
+          : 'Unscheduled',
       distribution: distributionLabels[os.id] ?? os.vendor,
       primaryAction: actionLabels[os.id] ?? `Get ${os.name}`,
       officialUrl: os.officialUrl,
@@ -70,7 +81,7 @@ const otherEntries = allEntries.filter(
 
 <BaseLayout
   title="isohub"
-  description="Choose your next operating system. Official downloads, lifecycle dates, requirements, and local SHA-256 verification."
+  description="Choose your next operating system. Official vendor downloads, lifecycle dates, requirements, and local SHA-256 verification."
 >
   <section class="hero-workbench" aria-labelledby="hero-heading">
     <div class="container hero-grid">
@@ -79,10 +90,10 @@ const otherEntries = allEntries.filter(
           Choose your next operating system
         </h1>
         <p class="hero-lead">
-          Pick a drive to inspect version, support dates, and system requirements. Every download opens the vendor's official page.
+          Select a drive to check version, support status, and hardware requirements. Every download opens the vendor's official page.
         </p>
         <p class="hero-meta-line">
-          Verified <span class="mono">2026-12-29</span> · No mirrors · No tracking cookies
+          Verified <span class="mono">{lastVerified}</span> · No mirrors · No tracking cookies
         </p>
       </div>
 
@@ -104,6 +115,10 @@ const otherEntries = allEntries.filter(
               data-drive-id={os.id}
               data-os-theme={os.id}
             >
+              <span class="drive-bay-meta" aria-hidden="true">
+                <span>{os.index}</span>
+                <span class="drive-bay-active-dot"></span>
+              </span>
               <span class="drive-btn-row">
                 <span class="drive-dot" aria-hidden="true">
                   <OsLogo id={os.id} size={15} />
@@ -192,95 +207,99 @@ const otherEntries = allEntries.filter(
   <section class="section" id="systems">
     <div class="container">
       <div class="flex-between mb-5">
-        <div>
-          <h2 class="mb-2">Featured Operating Systems</h2>
-          <p class="small muted mb-0">
-            Jump straight to requirements, distribution details, and step-by-step installation guides.
-          </p>
-        </div>
-        <a class="btn btn-secondary btn-sm" href={withBase('releases/', base)}>Release tracker</a>
+        <h2 class="mb-0">Featured Systems</h2>
+        <a class="btn btn-secondary btn-sm" href={withBase('releases/', base)}>Release timeline</a>
       </div>
 
-      <div class="editorial-tiles">
-        <article class="tile-feature" data-os-theme="windows-11">
-          <div>
-            <div class="flex-between mb-3">
-              <span class="os-logo-wrap"><OsLogo id="windows-11" size={24} /></span>
-              <span class="badge badge-ok">{getSupportInfo(win11).label}</span>
-            </div>
-            <h3>Windows 11 ({win11.version})</h3>
-            <p class="mb-4">Current Windows release. 4 GB RAM, 64 GB SSD, TPM 2.0 &amp; UEFI Secure Boot. Support through Oct 2028.</p>
+      <div class="editorial-open-grid">
+        <article class="editorial-open-feature" data-os-theme="windows-11">
+          <div class="flex-between mb-3">
+            <span class="os-logo-wrap"><OsLogo id="windows-11" size={24} /></span>
+            <span class="badge badge-ok">{getSupportInfo(win11).label}</span>
           </div>
+          <h3>{win11.name} ({win11.version})</h3>
+          <p class="mb-4">{win11.tagline}</p>
+          <p class="small muted mb-4">
+            {win11.requirements.ramMinGb} GB RAM min · {win11.requirements.storageMinGb} GB storage · TPM 2.0 · Support until {formatDate(win11.endOfSupport)}
+          </p>
           <div class="flex-row">
-            <a class="btn btn-primary btn-sm" href={withBase('os/windows-11/', base)}>Open Windows 11 guide</a>
+            <a class="btn btn-primary btn-sm" href={withBase('os/windows-11/', base)}>Open {win11.name} guide</a>
             <a class="small" href={withBase('os/windows-10/', base)}>Using Windows 10?</a>
           </div>
         </article>
 
-        <div class="tile-stack">
-          <a class="tile-row" href={withBase('os/ubuntu/', base)} data-os-theme="ubuntu">
-            <div class="flex-row">
-              <span class="os-logo-wrap"><OsLogo id="ubuntu" size={20} /></span>
-              <div>
-                <h3 class="mb-0">{ubuntu.name} {ubuntu.version}</h3>
-                <span class="small muted">Supported through April 2031</span>
-              </div>
+        <div class="editorial-open-list">
+          <a class="editorial-open-item" href={withBase('os/ubuntu/', base)} data-os-theme="ubuntu">
+            <div>
+              <h3 class="mb-0">{ubuntu.name} {ubuntu.version}</h3>
+              <span class="small muted">{ubuntu.tagline}</span>
             </div>
-            <span class="small muted">Details</span>
+            <span class="xs muted">{formatDate(ubuntu.endOfSupport)}</span>
           </a>
 
-          <a class="tile-row" href={withBase('os/linux-mint/', base)} data-os-theme="linux-mint">
-            <div class="flex-row">
-              <span class="os-logo-wrap"><OsLogo id="linux-mint" size={20} /></span>
-              <div>
-                <h3 class="mb-0">{mint.name} {mint.version}</h3>
-                <span class="small muted">64-bit desktop for Windows switchers</span>
-              </div>
+          <a class="editorial-open-item" href={withBase('os/linux-mint/', base)} data-os-theme="linux-mint">
+            <div>
+              <h3 class="mb-0">{mint.name} {mint.version}</h3>
+              <span class="small muted">{mint.tagline}</span>
             </div>
-            <span class="small muted">Details</span>
+            <span class="xs muted">{formatDate(mint.endOfSupport)}</span>
           </a>
 
-          <a class="tile-row" href={withBase('os/macos/', base)} data-os-theme="macos">
-            <div class="flex-row">
-              <span class="os-logo-wrap"><OsLogo id="macos" size={20} /></span>
-              <div>
-                <h3 class="mb-0">{macos.name}</h3>
-                <span class="small muted">Apple silicon Macs only</span>
-              </div>
+          <a class="editorial-open-item" href={withBase('os/macos/', base)} data-os-theme="macos">
+            <div>
+              <h3 class="mb-0">{macos.name}</h3>
+              <span class="small muted">{macos.tagline}</span>
             </div>
-            <span class="small muted">Details</span>
+            <span class="xs muted">Apple silicon</span>
           </a>
         </div>
       </div>
 
-      <h3 class="mt-6 mb-3">More Linux distributions &amp; legacy Windows</h3>
-      <div class="ledger-grid">
-        {otherEntries.map((entry) => {
-          const os = entry.data;
-          const info = getSupportInfo(os);
-          return (
-            <a class="ledger-row" href={withBase(`os/${os.id}/`, base)}>
-              <div>
-                <strong>{os.name}</strong>
-                <div class="xs muted">{os.version}{os.codename ? ` (${os.codename})` : ''} · {os.vendor}</div>
-              </div>
-              <span class={info.status === 'ended' ? 'badge badge-err' : info.status === 'ending-soon' ? 'badge badge-warn' : 'badge'}>
-                {info.label}
-              </span>
-            </a>
-          );
-        })}
+      <h3 class="mt-6 mb-3">Distribution Directory &amp; Legacy Windows</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">System</th>
+              <th scope="col">Version</th>
+              <th scope="col">Vendor</th>
+              <th scope="col">Support Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {otherEntries.map((entry) => {
+              const os = entry.data;
+              const info = getSupportInfo(os);
+              const badgeCls =
+                info.status === 'ended'
+                  ? 'badge badge-err'
+                  : info.status === 'ending-soon'
+                    ? 'badge badge-signal'
+                    : info.status === 'supported'
+                      ? 'badge badge-ok'
+                      : 'badge';
+              return (
+                <tr>
+                  <td><a href={withBase(`os/${os.id}/`, base)}><strong>{os.name}</strong></a></td>
+                  <td class="mono">{os.version}{os.codename ? ` (${os.codename})` : ''}</td>
+                  <td class="small muted">{os.vendor}</td>
+                  <td><span class={badgeCls}>{info.label}</span></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
 
-  <section class="section-tight">
+  <section class="section-tight section-band section-divider">
     <div class="container">
       <div class="choose-strip">
         <div>
           <h2 class="mb-2">Help me choose</h2>
           <p class="mb-0">
-            Not sure what runs on your machine? Pick your hardware and main goal to jump directly into the rules-based selector.
+            Select your hardware and primary task to jump into the rules-based selector with hard compatibility filters.
           </p>
         </div>
 
@@ -312,19 +331,19 @@ const otherEntries = allEntries.filter(
   </section>
 
   <section class="section section-divider">
-    <div class="container two-col">
-      <div class="card">
+    <div class="container open-split">
+      <div class="open-split-col">
         <h2>Compare side by side</h2>
         <p>
-          Put 2 or 3 operating systems next to each other across RAM, storage, TPM, Secure Boot, support dates, and trade-offs. Toggle differences only to focus on what changes.
+          Inspect 2 or 3 operating systems across RAM, storage, TPM, Secure Boot, support dates, and trade-offs. Filter to differences only.
         </p>
-        <a class="btn btn-secondary" href={withBase('compare/', base)}>Open comparison tool</a>
+        <a class="btn btn-secondary" href={withBase('compare/', base)}>Open comparison matrix</a>
       </div>
 
-      <div class="card">
+      <div class="open-split-col">
         <h2>Verify before you flash</h2>
         <p>
-          Drop a downloaded ISO file into the local SHA-256 verifier. It hashes multi-gigabyte images in 4 MB chunks inside a Web Worker; your file never leaves your device.
+          Hash multi-gigabyte ISO files locally in 4 MB chunks inside a Web Worker. Files never leave your device.
         </p>
         <a class="btn btn-secondary" href={withBase('verify/', base)}>Open SHA-256 verifier</a>
       </div>
@@ -333,22 +352,25 @@ const otherEntries = allEntries.filter(
 
   <section class="section section-divider">
     <div class="container">
-      <h2 class="mb-3">Practical Guides</h2>
+      <h2 class="mb-3">Installation Guides</h2>
       <div class="guide-ledger">
-        <a class="guide-ledger-item" href={withBase('guides/backup/', base)}>
+        <a class="guide-ledger-item-num" href={withBase('guides/backup/', base)}>
+          <span class="guide-num">01</span>
           <h3 class="mb-0">Pre-install backup</h3>
-          <p class="small mb-0">Files, browser data, and BitLocker recovery keys to copy before resizing or erasing disks.</p>
-          <span class="small muted">Read guide</span>
+          <p class="small mb-0">Files, browser data, and BitLocker keys to save before modifying disks.</p>
+          <span class="small muted">Read</span>
         </a>
-        <a class="guide-ledger-item" href={withBase('guides/dual-boot/', base)}>
+        <a class="guide-ledger-item-num" href={withBase('guides/dual-boot/', base)}>
+          <span class="guide-num">02</span>
           <h3 class="mb-0">Dual-booting safely</h3>
           <p class="small mb-0">Install Linux alongside Windows on UEFI hardware without breaking your bootloader.</p>
-          <span class="small muted">Read guide</span>
+          <span class="small muted">Read</span>
         </a>
-        <a class="guide-ledger-item" href={withBase('guides/troubleshooting/', base)}>
+        <a class="guide-ledger-item-num" href={withBase('guides/troubleshooting/', base)}>
+          <span class="guide-num">03</span>
           <h3 class="mb-0">Troubleshooting</h3>
-          <p class="small mb-0">Fix USB boot failures, Secure Boot MOK prompts, checksum mismatches, and missing Wi-Fi.</p>
-          <span class="small muted">Read guide</span>
+          <p class="small mb-0">Resolve USB boot failures, Secure Boot MOK prompts, checksum errors, and Wi-Fi issues.</p>
+          <span class="small muted">Read</span>
         </a>
       </div>
     </div>
@@ -357,7 +379,7 @@ const otherEntries = allEntries.filter(
   <noscript>
     <div class="container mb-5">
       <div class="callout">
-        <p>JavaScript is disabled. Use the links under Featured Operating Systems above to open every OS detail page and official vendor download directly.</p>
+        <p>JavaScript is disabled. Use the links under Featured Systems and Distribution Directory above to open every OS page and official download directly.</p>
       </div>
     </div>
   </noscript>
@@ -365,13 +387,13 @@ const otherEntries = allEntries.filter(
 
 <script>
   interface SelectorItem {
+    index: string;
     id: string;
     name: string;
     shortName: string;
     vendor: string;
     version: string;
     codename: string;
-    summary: string;
     ram: string;
     storage: string;
     tpm: string;
@@ -429,7 +451,7 @@ const otherEntries = allEntries.filter(
           item.supportStatus === 'ended'
             ? 'badge badge-err'
             : item.supportStatus === 'ending-soon'
-              ? 'badge badge-warn'
+              ? 'badge badge-signal'
               : item.supportStatus === 'supported'
                 ? 'badge badge-ok'
                 : 'badge';

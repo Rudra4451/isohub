@@ -27,6 +27,9 @@
   --cobalt-soft: #eef1ff;
   --cobalt-ink: #ffffff;
 
+  --signal: #ffd43b;
+  --signal-ink: #10142b;
+
   /* Active OS accent defaults to cobalt */
   --os-accent: var(--cobalt);
   --os-accent-soft: var(--cobalt-soft);
@@ -83,8 +86,8 @@
   --border: #2b3354;
   --border-strong: #3e4870;
 
-  --cobalt: #6e84ff;
-  --cobalt-hover: #8ca0ff;
+  --cobalt: #8ea0ff;
+  --cobalt-hover: #a8b7ff;
   --cobalt-soft: #1b2452;
   --cobalt-ink: #0b1024;
 
@@ -165,6 +168,83 @@
   --os-accent: #cbd5e1;
   --os-accent-soft: #252d3d;
   --os-accent-ink: #0f172a;
+}
+
+[data-os-theme="debian"] {
+  --os-accent: #a80030;
+  --os-accent-soft: #fcebf0;
+  --os-accent-ink: #ffffff;
+}
+:root[data-theme="dark"] [data-os-theme="debian"] {
+  --os-accent: #f47292;
+  --os-accent-soft: #38101c;
+  --os-accent-ink: #1f060e;
+}
+
+[data-os-theme="arch-linux"] {
+  --os-accent: #146c94;
+  --os-accent-soft: #e6f3f8;
+  --os-accent-ink: #ffffff;
+}
+:root[data-theme="dark"] [data-os-theme="arch-linux"] {
+  --os-accent: #5bc0eb;
+  --os-accent-soft: #0e2836;
+  --os-accent-ink: #051620;
+}
+
+[data-os-theme="kali-linux"] {
+  --os-accent: #274c77;
+  --os-accent-soft: #ebf0f6;
+  --os-accent-ink: #ffffff;
+}
+:root[data-theme="dark"] [data-os-theme="kali-linux"] {
+  --os-accent: #82b1e0;
+  --os-accent-soft: #132234;
+  --os-accent-ink: #08121d;
+}
+
+[data-os-theme="pop-os"] {
+  --os-accent: #0e6f78;
+  --os-accent-soft: #e6f4f5;
+  --os-accent-ink: #ffffff;
+}
+:root[data-theme="dark"] [data-os-theme="pop-os"] {
+  --os-accent: #5fd1dc;
+  --os-accent-soft: #0b2c30;
+  --os-accent-ink: #05191c;
+}
+
+[data-os-theme="opensuse-tumbleweed"] {
+  --os-accent: #3d6e22;
+  --os-accent-soft: #eef5ea;
+  --os-accent-ink: #ffffff;
+}
+:root[data-theme="dark"] [data-os-theme="opensuse-tumbleweed"] {
+  --os-accent: #90d16d;
+  --os-accent-soft: #182b0f;
+  --os-accent-ink: #0c1807;
+}
+
+[data-os-theme="manjaro"] {
+  --os-accent: #1d6f52;
+  --os-accent-soft: #e7f5f0;
+  --os-accent-ink: #ffffff;
+}
+:root[data-theme="dark"] [data-os-theme="manjaro"] {
+  --os-accent: #5dd4a7;
+  --os-accent-soft: #0e2c21;
+  --os-accent-ink: #061812;
+}
+
+[data-os-theme="zorin-os"] {
+  --os-accent: #0f5f9c;
+  --os-accent-soft: #e8f2fa;
+  --os-accent-ink: #ffffff;
+}
+:root[data-theme="dark"] [data-os-theme="zorin-os"] {
+  --os-accent: #6ab5f0;
+  --os-accent-soft: #0d253a;
+  --os-accent-ink: #061421;
 }
 
 /* ── Reset & Base ── */
@@ -1290,3 +1370,192 @@ tr.is-diff th {
   color: var(--ink-2);
 }
 .os-list li { margin-bottom: 6px; }
+
+/* ── Product-Level Editorial & Utility Additions ── */
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: var(--space-3);
+}
+
+.drive-bay-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+}
+
+.drive-bay-active-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1.5px solid var(--border-strong);
+}
+
+.drive-btn[aria-selected="true"] .drive-bay-active-dot {
+  background: var(--signal);
+  border-color: var(--ink);
+}
+
+/* Open hairline editorial layout (breaks rounded card repetition) */
+.editorial-open-grid {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 820px) {
+  .editorial-open-grid {
+    grid-template-columns: 1.15fr 1fr;
+    gap: var(--space-7);
+    align-items: start;
+  }
+}
+
+.editorial-open-feature {
+  border-top: 3px solid var(--os-accent);
+  padding-top: var(--space-4);
+}
+
+.editorial-open-list {
+  border-top: 1px solid var(--border);
+}
+
+.editorial-open-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid var(--os-accent);
+  padding-left: var(--space-4);
+  text-decoration: none;
+  color: var(--ink);
+  transition: background-color 140ms var(--ease);
+}
+.editorial-open-item:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Open 2-column ruled split (Compare | Verify) */
+.open-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+}
+@media (min-width: 780px) {
+  .open-split {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .open-split-col:first-child {
+    padding-right: var(--space-6);
+    border-right: 1px solid var(--border);
+  }
+  .open-split-col:last-child {
+    padding-left: var(--space-6);
+  }
+}
+
+/* Signal caution badge */
+.badge-signal {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--signal-ink);
+}
+
+/* Numbered guide rows */
+.guide-ledger-item-num {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--ink);
+}
+@media (min-width: 720px) {
+  .guide-ledger-item-num {
+    grid-template-columns: 44px 220px 1fr auto;
+    align-items: center;
+    gap: var(--space-4);
+  }
+}
+.guide-ledger-item-num:hover h3,
+.guide-ledger-item-num:hover h2 {
+  color: var(--cobalt);
+}
+.guide-num {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+/* Guide related strip */
+.guide-related {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Release Lifecycle Visual Timeline (2024–2032) */
+.timeline-cell {
+  min-width: 170px;
+}
+.timeline-axis {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+.timeline-track {
+  position: relative;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.timeline-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--os-accent);
+  border-radius: 2px;
+}
+.timeline-bar-ended {
+  background: var(--err-ink);
+}
+.timeline-bar-soon {
+  background: var(--signal);
+}
+.timeline-bar-rolling {
+  background: var(--cobalt);
+  opacity: 0.7;
+}
+
+/* Notice: pure CSS width/left classes generated via data attributes? Avoid inline styles by using SVG timeline! */
+.timeline-svg {
+  display: block;
+  width: 100%;
+  min-width: 160px;
+  height: 18px;
+}

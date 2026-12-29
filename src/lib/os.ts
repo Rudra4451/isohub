@@ -96,3 +96,53 @@ export function withBase(path: string, base: string = '/isohub/'): string {
   const cleanPath = path.replace(/^\/+/, '');
   return `${normalizedBase}${cleanPath}`;
 }
+
+export function getLatestVerifiedDate(entries: Array<{ data: Pick<OsEntryData, 'lastVerified'> }>): string {
+  if (entries.length === 0) return 'Unknown';
+  return entries
+    .map((e) => e.data.lastVerified)
+    .sort()
+    .at(-1) as string;
+}
+
+export interface TimelineSpan {
+  leftPct: number;
+  widthPct: number;
+  todayPct: number;
+  isRolling: boolean;
+}
+
+export function getTimelineSpan(
+  entry: Pick<OsEntryData, 'releaseDate' | 'endOfSupport' | 'version'>,
+  referenceDate: Date = new Date('2026-12-29T00:00:00Z')
+): TimelineSpan {
+  const startYear = 2024;
+  const endYear = 2032;
+  const minMs = Date.UTC(startYear, 0, 1);
+  const maxMs = Date.UTC(endYear, 0, 1);
+  const totalMs = maxMs - minMs;
+
+  const clampPct = (ms: number) =>
+    Math.max(0, Math.min(100, Math.round(((ms - minMs) / totalMs) * 1000) / 10));
+
+  const todayPct = clampPct(referenceDate.getTime());
+
+  if (!entry.endOfSupport) {
+    return {
+      leftPct: clampPct(parseIsoDateUtc(entry.releaseDate)),
+      widthPct: 100 - clampPct(parseIsoDateUtc(entry.releaseDate)),
+      todayPct,
+      isRolling: entry.version.toLowerCase() === 'rolling',
+    };
+  }
+
+  const leftPct = clampPct(parseIsoDateUtc(entry.releaseDate));
+  const rightPct = clampPct(parseIsoDateUtc(entry.endOfSupport));
+  return {
+    leftPct,
+    widthPct: Math.max(4, Math.round((rightPct - leftPct) * 10) / 10),
+    todayPct,
+    isRolling: false,
+  };
+}
+

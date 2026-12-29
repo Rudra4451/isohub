@@ -1,0 +1,22 @@
+---
+interface Props {
+  size?: number;
+  monochrome?: boolean;
+}
+
+const { size = 26, monochrome = false } = Astro.props;
+const ringFill = monochrome ? 'currentColor' : 'var(--ink)';
+const ejectFill = monochrome ? 'currentColor' : 'var(--cobalt)';
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 32 32"
+  fill="none"
+  aria-hidden="true"
+>
+  <path d="M14.5 4A12 12 0 1 0 28 17.5h-6.5a5.5 5.5 0 1 1-7-7V4Z" fill={ringFill} />
+  <path d="M18.2 2.2A12 12 0 0 1 29.8 13.8h-6.4a5.5 5.5 0 0 0-5.2-5.2V2.2Z" fill={ejectFill} />
+  <rect x="12.5" y="12.5" width="6.5" height="6.5" rx="1" fill={ringFill} />
+</svg>
