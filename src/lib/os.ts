@@ -114,7 +114,7 @@ export interface TimelineSpan {
 
 export function getTimelineSpan(
   entry: Pick<OsEntryData, 'releaseDate' | 'endOfSupport' | 'version'>,
-  referenceDate: Date = new Date('2026-12-29T00:00:00Z')
+  referenceDate: Date = new Date()
 ): TimelineSpan {
   const startYear = 2024;
   const endYear = 2032;
