@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, getSupportInfo, sortPrimaryFirst, withBase } from '../lib/os';
+
+const base = import.meta.env.BASE_URL;
+const entries = sortPrimaryFirst(await getCollection('os'));
+---
+
+<BaseLayout
+  title="Release & End-of-Support Tracker"
+  description="Track current versions, release dates, and end-of-support timelines for Windows, Ubuntu, Linux Mint, macOS, and major Linux distributions."
+>
+  <section class="section-tight section-band">
+    <div class="container">
+      <h1 class="measure">Release &amp; End-of-Support Tracker</h1>
+      <p class="measure mb-0">
+        Lifecycle dates generated directly from the isohub catalog (last verified <span class="mono">2026-12-29</span>).
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="filter-bar" role="group" aria-label="Filter by support status">
+        <button type="button" class="filter-chip" data-status-filter="all" aria-pressed="true">All ({entries.length})</button>
+        <button type="button" class="filter-chip" data-status-filter="supported" aria-pressed="false">Supported</button>
+        <button type="button" class="filter-chip" data-status-filter="ending-soon" aria-pressed="false">Ending within 12 months</button>
+        <button type="button" class="filter-chip" data-status-filter="ended" aria-pressed="false">Standard support ended</button>
+        <button type="button" class="filter-chip" data-status-filter="rolling" aria-pressed="false">Rolling / unscheduled</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Operating System</th>
+              <th scope="col">Version</th>
+              <th scope="col">Released</th>
+              <th scope="col">End of Standard Support</th>
+              <th scope="col">Status</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map((entry) => {
+              const os = entry.data;
+              const info = getSupportInfo(os);
+              const badgeClass =
+                info.status === 'ended'
+                  ? 'badge badge-err'
+                  : info.status === 'ending-soon'
+                    ? 'badge badge-warn'
+                    : info.status === 'supported'
+                      ? 'badge badge-ok'
+                      : 'badge';
+              const filterBucket = info.status === 'unscheduled' ? 'rolling' : info.status;
+              return (
+                <tr data-status-row={filterBucket}>
+                  <td>
+                    <a href={withBase(`os/${os.id}/`, base)}><strong>{os.name}</strong></a>
+                    <div class="xs muted">{os.vendor}</div>
+                  </td>
+                  <td class="mono">{os.version}{os.codename ? ` (${os.codename})` : ''}</td>
+                  <td>{formatDate(os.releaseDate)}</td>
+                  <td>{formatDate(os.endOfSupport)}</td>
+                  <td><span class={badgeClass}>{info.label}</span></td>
+                  <td class="small">{os.supportNote}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-status-filter]'));
+  const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('[data-status-row]'));
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.statusFilter || 'all';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      rows.forEach((row) => {
+        const status = row.dataset.statusRow || '';
+        row.hidden = target !== 'all' && status !== target;
+      });
+    });
+  });
+</script>

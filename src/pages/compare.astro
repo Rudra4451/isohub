@@ -1,0 +1,282 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, getSupportInfo, ratingLabel, sortPrimaryFirst, withBase } from '../lib/os';
+
+const base = import.meta.env.BASE_URL;
+const entries = sortPrimaryFirst(await getCollection('os')).map((e) => {
+  const s = getSupportInfo(e.data);
+  return {
+    id: e.data.id,
+    name: e.data.name,
+    vendor: e.data.vendor,
+    version: e.data.version,
+    codename: e.data.codename ?? '',
+    releaseDate: formatDate(e.data.releaseDate),
+    endOfSupport: formatDate(e.data.endOfSupport),
+    supportLabel: s.label,
+    licenseLabel: e.data.licenseLabel,
+    architecture: e.data.architecture.join(', '),
+    ram: e.data.requirements.ramLabel,
+    storage: e.data.requirements.storageLabel,
+    tpm:
+      e.data.requirements.tpm === 'required'
+        ? 'TPM 2.0 required'
+        : e.data.requirements.tpm === 'not-required'
+          ? 'Not required'
+          : 'Apple silicon hardware',
+    secureBoot: e.data.requirements.secureBoot,
+    ratings: {
+      beginner: `${e.data.ratings.beginner}/5 (${ratingLabel(e.data.ratings.beginner)})`,
+      gaming: `${e.data.ratings.gaming}/5 (${ratingLabel(e.data.ratings.gaming)})`,
+      privacy: `${e.data.ratings.privacy}/5 (${ratingLabel(e.data.ratings.privacy)})`,
+      oldHardware: `${e.data.ratings.oldHardware}/5 (${ratingLabel(e.data.ratings.oldHardware)})`,
+      customization: `${e.data.ratings.customization}/5 (${ratingLabel(e.data.ratings.customization)})`,
+      development: `${e.data.ratings.development}/5 (${ratingLabel(e.data.ratings.development)})`,
+    },
+    href: withBase(`os/${e.data.id}/`, base),
+    officialUrl: e.data.officialUrl,
+  };
+});
+---
+
+<BaseLayout
+  title="Compare Operating Systems"
+  description="Compare any 2 or 3 operating systems side by side with a sticky selector tray and differences-only toggle."
+>
+  <section class="section-tight section-band">
+    <div class="container">
+      <h1 class="measure">Compare Operating Systems</h1>
+      <p class="measure mb-0">
+        Choose 2 or 3 systems. Your selection stays synced in the URL so you can share or bookmark it.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <form
+        id="compare-form"
+        class="sticky-tray"
+        data-os-list={JSON.stringify(entries)}
+      >
+        <div class="compare-slots">
+          <div class="field">
+            <label class="label" for="slot-0">System 1</label>
+            <select id="slot-0" class="select" data-slot="0">
+              {entries.map((os) => (
+                <option value={os.id} selected={os.id === 'windows-11'}>{os.name} ({os.version})</option>
+              ))}
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="slot-1">System 2</label>
+            <select id="slot-1" class="select" data-slot="1">
+              {entries.map((os) => (
+                <option value={os.id} selected={os.id === 'ubuntu'}>{os.name} ({os.version})</option>
+              ))}
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="slot-2">System 3 (optional)</label>
+            <select id="slot-2" class="select" data-slot="2">
+              <option value="">None</option>
+              {entries.map((os) => (
+                <option value={os.id} selected={os.id === 'linux-mint'}>{os.name} ({os.version})</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div class="flex-between mt-4">
+          <label class="flex-row small" for="diff-only">
+            <input id="diff-only" type="checkbox" />
+            <span>Differences only</span>
+          </label>
+          <div class="flex-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="copy-compare-url">Copy share link</button>
+            <span id="copy-compare-status" class="small muted" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </form>
+
+      <div id="compare-warning" class="callout callout-warn" hidden>
+        <p id="compare-warning-text"></p>
+      </div>
+
+      <div class="table-wrap">
+        <table id="compare-table">
+          <thead id="compare-thead"></thead>
+          <tbody id="compare-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  interface CompareEntry {
+    id: string;
+    name: string;
+    vendor: string;
+    version: string;
+    codename: string;
+    releaseDate: string;
+    endOfSupport: string;
+    supportLabel: string;
+    licenseLabel: string;
+    architecture: string;
+    ram: string;
+    storage: string;
+    tpm: string;
+    secureBoot: string;
+    ratings: Record<string, string>;
+    href: string;
+    officialUrl: string;
+  }
+
+  const form = document.getElementById('compare-form') as HTMLFormElement | null;
+  const thead = document.getElementById('compare-thead');
+  const tbody = document.getElementById('compare-tbody');
+  const diffToggle = document.getElementById('diff-only') as HTMLInputElement | null;
+  const warnBox = document.getElementById('compare-warning');
+  const warnText = document.getElementById('compare-warning-text');
+  const copyBtn = document.getElementById('copy-compare-url');
+  const copyStatus = document.getElementById('copy-compare-status');
+
+  if (form && thead && tbody) {
+    const entries: CompareEntry[] = JSON.parse(form.dataset.osList || '[]');
+    const byId = new Map(entries.map((e) => [e.id, e]));
+    const selects = Array.from(form.querySelectorAll<HTMLSelectElement>('select[data-slot]'));
+
+    const rows: Array<{ label: string; get: (e: CompareEntry) => string }> = [
+      { label: 'Vendor', get: (e) => e.vendor },
+      { label: 'Current version', get: (e) => (e.codename ? `${e.version} (${e.codename})` : e.version) },
+      { label: 'Release date', get: (e) => e.releaseDate },
+      { label: 'Standard support', get: (e) => `${e.supportLabel} (${e.endOfSupport})` },
+      { label: 'License', get: (e) => e.licenseLabel },
+      { label: 'Architecture', get: (e) => e.architecture },
+      { label: 'RAM', get: (e) => e.ram },
+      { label: 'Storage', get: (e) => e.storage },
+      { label: 'TPM', get: (e) => e.tpm },
+      { label: 'Secure Boot', get: (e) => e.secureBoot },
+      { label: 'Ease of transition', get: (e) => e.ratings.beginner },
+      { label: 'Gaming', get: (e) => e.ratings.gaming },
+      { label: 'Privacy defaults', get: (e) => e.ratings.privacy },
+      { label: 'Older hardware', get: (e) => e.ratings.oldHardware },
+      { label: 'Customization', get: (e) => e.ratings.customization },
+      { label: 'Development', get: (e) => e.ratings.development },
+    ];
+
+    const readFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get('ids');
+      if (!raw) return;
+      const ids = raw
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) => byId.has(s))
+        .slice(0, 3);
+      if (ids.length === 0) return;
+
+      selects.forEach((sel, idx) => {
+        if (ids[idx]) sel.value = ids[idx];
+        else if (idx === 2) sel.value = '';
+      });
+    };
+
+    const render = (syncUrl: boolean) => {
+      const rawIds = selects.map((s) => s.value).filter(Boolean);
+      const uniqueIds = Array.from(new Set(rawIds));
+      const selected = uniqueIds.map((id) => byId.get(id)!).filter(Boolean);
+      const onlyDiff = Boolean(diffToggle?.checked);
+
+      if (warnBox && warnText) {
+        if (selected.length < 2) {
+          warnText.textContent = 'Select at least 2 distinct operating systems to compare.';
+          warnBox.hidden = false;
+        } else if (rawIds.length !== uniqueIds.length) {
+          warnText.textContent = 'Duplicate selection removed from the table below.';
+          warnBox.hidden = false;
+        } else {
+          warnBox.hidden = true;
+        }
+      }
+
+      if (syncUrl && uniqueIds.length > 0) {
+        window.history.replaceState({}, '', `${window.location.pathname}?ids=${encodeURIComponent(uniqueIds.join(','))}`);
+      }
+
+      thead.replaceChildren();
+      const headTr = document.createElement('tr');
+      const metricTh = document.createElement('th');
+      metricTh.setAttribute('scope', 'col');
+      metricTh.textContent = 'Specification';
+      headTr.appendChild(metricTh);
+
+      selected.forEach((os) => {
+        const th = document.createElement('th');
+        th.setAttribute('scope', 'col');
+        const link = document.createElement('a');
+        link.href = os.href;
+        link.textContent = os.name;
+        th.appendChild(link);
+        headTr.appendChild(th);
+      });
+      thead.appendChild(headTr);
+
+      tbody.replaceChildren();
+      rows.forEach((row) => {
+        const vals = selected.map((os) => row.get(os));
+        const hasDiff = new Set(vals).size > 1;
+        if (onlyDiff && !hasDiff) return;
+
+        const tr = document.createElement('tr');
+        if (hasDiff && selected.length > 1) tr.className = 'is-diff';
+
+        const th = document.createElement('th');
+        th.setAttribute('scope', 'row');
+        th.textContent = row.label;
+        tr.appendChild(th);
+
+        vals.forEach((v) => {
+          const td = document.createElement('td');
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      const actionTr = document.createElement('tr');
+      const actionTh = document.createElement('th');
+      actionTh.setAttribute('scope', 'row');
+      actionTh.textContent = 'Official page';
+      actionTr.appendChild(actionTh);
+      selected.forEach((os) => {
+        const td = document.createElement('td');
+        const a = document.createElement('a');
+        a.href = os.officialUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = `Open ${os.vendor}`;
+        td.appendChild(a);
+        actionTr.appendChild(td);
+      });
+      tbody.appendChild(actionTr);
+    };
+
+    readFromUrl();
+    render(false);
+    selects.forEach((sel) => sel.addEventListener('change', () => render(true)));
+    diffToggle?.addEventListener('change', () => render(false));
+
+    copyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        if (copyStatus) copyStatus.textContent = 'Link copied.';
+      } catch {
+        if (copyStatus) copyStatus.textContent = 'Copy the URL from your address bar.';
+      }
+    });
+  }
+</script>

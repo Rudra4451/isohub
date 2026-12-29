@@ -1,0 +1,91 @@
+{
+  "id": "windows-11",
+  "name": "Windows 11",
+  "shortName": "Win 11",
+  "vendor": "Microsoft",
+  "category": "windows",
+  "tier": "primary",
+  "version": "26H2",
+  "releaseDate": "2026-09-29",
+  "endOfSupport": "2028-10-10",
+  "supportNote": "Home and Pro: Oct 10, 2028. Enterprise and Education: Oct 9, 2029. Note: version 24H2 Home and Pro ended Oct 13, 2026.",
+  "license": "paid",
+  "licenseLabel": "License required",
+  "architecture": ["x86_64", "arm64"],
+  "summary": "Microsoft's current desktop OS for gaming, Office workflows, and broad commercial software compatibility. Requires TPM 2.0 and UEFI Secure Boot.",
+  "tagline": "Current Windows release with broad gaming and software support.",
+  "tags": ["Gaming", "Office", "DirectX 12", "TPM 2.0", "UEFI"],
+  "officialUrl": "https://www.microsoft.com/en-us/software-download/windows11",
+  "checksumUrl": "https://www.microsoft.com/en-us/software-download/windows11",
+  "legacyPage": "windows11.html",
+  "downloadOptions": [
+    {
+      "name": "Windows 11 Disk Image (ISO) for x64",
+      "description": "Official multi-edition ISO from Microsoft. Flash to an 8 GB or larger USB drive with Rufus or Ventoy.",
+      "url": "https://www.microsoft.com/en-us/software-download/windows11"
+    },
+    {
+      "name": "Media Creation Tool",
+      "description": "Downloads Windows 11 26H2 and builds a bootable USB installer on an existing Windows PC.",
+      "url": "https://www.microsoft.com/en-us/software-download/windows11"
+    }
+  ],
+  "requirements": {
+    "cpu": "1 GHz+, 2+ cores (64-bit compatible)",
+    "ramMinGb": 4,
+    "ramLabel": "4 GB minimum (8 GB+ recommended)",
+    "storageMinGb": 64,
+    "storageLabel": "64 GB minimum (SSD recommended)",
+    "display": "720p HD, 9 inches or larger",
+    "tpm": "required",
+    "secureBoot": "UEFI with Secure Boot capable",
+    "firmware": "UEFI",
+    "hardwareNote": "Requires an officially supported 64-bit CPU, TPM 2.0 enabled in firmware, and DirectX 12 / WDDM 2.0 graphics."
+  },
+  "ratings": {
+    "beginner": 4,
+    "gaming": 5,
+    "privacy": 2,
+    "oldHardware": 1,
+    "customization": 3,
+    "development": 4
+  },
+  "strengths": [
+    "Widest compatibility with PC games, anti-cheat drivers, and commercial desktop apps",
+    "Active feature and security support through October 2028 on Home/Pro",
+    "WSL 2 provides integrated Linux development tooling when needed"
+  ],
+  "tradeOffs": [
+    "Strict hardware rules (TPM 2.0, UEFI Secure Boot, supported CPU list) exclude many older PCs",
+    "Requires a paid license or OEM activation; encourages Microsoft account sign-in",
+    "Includes more built-in telemetry and promotional surfaces than Linux distributions"
+  ],
+  "installSteps": [
+    {
+      "title": "Check hardware compatibility",
+      "detail": "Confirm your PC supports UEFI, Secure Boot, TPM 2.0, and a supported CPU before creating media."
+    },
+    {
+      "title": "Back up important files",
+      "detail": "A clean install formats the target partition. Copy documents, photos, and browser data to an external drive or cloud backup."
+    },
+    {
+      "title": "Download official installation media",
+      "detail": "Use Microsoft's official Windows 11 download page to get the Media Creation Tool or multi-edition ISO."
+    },
+    {
+      "title": "Create a bootable USB drive (8 GB+)",
+      "detail": "Let the Media Creation Tool format the drive, or flash the ISO with Rufus using GPT partition scheme for UEFI."
+    },
+    {
+      "title": "Boot from USB and install",
+      "detail": "Enter your firmware boot menu (commonly F12, F2, DEL, or ESC), boot the USB drive, and follow setup. Select Custom install for a clean installation."
+    },
+    {
+      "title": "Update and verify activation",
+      "detail": "Remove the USB drive after the final restart, run Windows Update, and confirm activation in Settings > System > Activation."
+    }
+  ],
+  "lastVerified": "2026-12-29",
+  "verificationNote": "Verified version 26H2 release date (2026-09-29) and lifecycle dates (Home/Pro Oct 10, 2028; Enterprise/Edu Oct 9, 2029; 24H2 Home/Pro ended Oct 13, 2026) via Microsoft Learn."
+}

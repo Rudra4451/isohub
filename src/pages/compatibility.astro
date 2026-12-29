@@ -1,0 +1,192 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/os';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title="Hardware Compatibility Checklist"
+  description="Check hardware details browsers cannot detect automatically (TPM 2.0, UEFI Secure Boot, CPU generation, RAM, and storage) to see which operating systems fit your machine."
+>
+  <section class="section-tight section-band">
+    <div class="container">
+      <h1 class="measure">Hardware Compatibility Checklist</h1>
+      <p class="measure mb-0">
+        Browsers cannot inspect your firmware, TPM chip, or storage size. Answer these five quick questions to see which primary operating systems match your hardware.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container narrow-container">
+      <form id="compat-form" class="card mb-5">
+        <div class="compare-slots">
+          <div class="field">
+            <label class="label" for="hw-platform">Platform type</label>
+            <select id="hw-platform" class="select">
+              <option value="pc-64">Windows / Linux PC (64-bit x86_64)</option>
+              <option value="mac-silicon">Mac with Apple silicon (M1+)</option>
+              <option value="mac-intel">Mac with Intel processor</option>
+              <option value="pc-32">Very old 32-bit PC (x86)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="hw-tpm">TPM 2.0 enabled in firmware?</label>
+            <select id="hw-tpm" class="select">
+              <option value="yes">Yes</option>
+              <option value="no">No / unsupported</option>
+              <option value="unsure">Not sure</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="hw-uefi">Boot mode</label>
+            <select id="hw-uefi" class="select">
+              <option value="uefi-sb">UEFI with Secure Boot</option>
+              <option value="uefi">UEFI (Secure Boot off)</option>
+              <option value="legacy">Legacy BIOS</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="hw-ram">Installed RAM</label>
+            <select id="hw-ram" class="select">
+              <option value="8">8 GB or more</option>
+              <option value="4">4 GB</option>
+              <option value="2">2 GB</option>
+              <option value="1">Under 2 GB</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="hw-disk">Free storage space</label>
+            <select id="hw-disk" class="select">
+              <option value="64">64 GB or more</option>
+              <option value="32">32 GB to 63 GB</option>
+              <option value="20">20 GB to 31 GB</option>
+              <option value="10">Under 20 GB</option>
+            </select>
+          </div>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Operating System</th>
+              <th scope="col">Result</th>
+              <th scope="col">Reason</th>
+            </tr>
+          </thead>
+          <tbody id="compat-results"></tbody>
+        </table>
+      </div>
+
+      <p class="small muted mt-4">
+        Not sure how to check TPM 2.0 or Secure Boot? On Windows, press <kbd>Win</kbd>+<kbd>R</kbd> and run <code>tpm.msc</code> or <code>msinfo32</code>.
+        On Linux, inspect <code>/sys/firmware/efi</code> and <code>mokutil --sb-state</code>.
+        See also the <a href={withBase('guides/troubleshooting/', base)}>troubleshooting guide</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const platformEl = document.getElementById('hw-platform') as HTMLSelectElement | null;
+  const tpmEl = document.getElementById('hw-tpm') as HTMLSelectElement | null;
+  const uefiEl = document.getElementById('hw-uefi') as HTMLSelectElement | null;
+  const ramEl = document.getElementById('hw-ram') as HTMLSelectElement | null;
+  const diskEl = document.getElementById('hw-disk') as HTMLSelectElement | null;
+  const tbody = document.getElementById('compat-results');
+
+  if (platformEl && tpmEl && uefiEl && ramEl && diskEl && tbody) {
+    const evaluate = () => {
+      const platform = platformEl.value;
+      const tpm = tpmEl.value;
+      const uefi = uefiEl.value;
+      const ram = Number(ramEl.value);
+      const disk = Number(diskEl.value);
+
+      const results: Array<{ name: string; href: string; status: 'ok' | 'warn' | 'err'; label: string; reason: string }> = [];
+
+      // Windows 11
+      if (platform !== 'pc-64') {
+        results.push({ name: 'Windows 11 26H2', href: '/isohub/os/windows-11/', status: 'err', label: 'Unsupported', reason: 'Requires a supported 64-bit PC (x86_64/arm64).' });
+      } else if (tpm === 'no' || uefi === 'legacy') {
+        results.push({ name: 'Windows 11 26H2', href: '/isohub/os/windows-11/', status: 'err', label: 'Does not meet spec', reason: 'Requires TPM 2.0 and UEFI with Secure Boot capability.' });
+      } else if (ram < 4 || disk < 64) {
+        results.push({ name: 'Windows 11 26H2', href: '/isohub/os/windows-11/', status: 'err', label: 'Insufficient RAM/disk', reason: 'Requires at least 4 GB RAM and 64 GB storage.' });
+      } else if (tpm === 'unsure') {
+        results.push({ name: 'Windows 11 26H2', href: '/isohub/os/windows-11/', status: 'warn', label: 'Verify TPM 2.0', reason: 'RAM, disk, and boot mode look good; confirm TPM 2.0 and CPU list.' });
+      } else {
+        results.push({ name: 'Windows 11 26H2', href: '/isohub/os/windows-11/', status: 'ok', label: 'Meets checklist', reason: 'Confirm your exact CPU model is on Microsoft\'s supported list.' });
+      }
+
+      // Ubuntu 26.04 LTS
+      if (platform === 'pc-32') {
+        results.push({ name: 'Ubuntu 26.04 LTS', href: '/isohub/os/ubuntu/', status: 'err', label: 'Unsupported', reason: 'Requires a 64-bit processor.' });
+      } else if (platform === 'mac-silicon') {
+        results.push({ name: 'Ubuntu 26.04 LTS', href: '/isohub/os/ubuntu/', status: 'warn', label: 'Needs specialized build', reason: 'Standard x86_64 ISO does not run bare-metal on Apple silicon.' });
+      } else if (ram < 4 || disk < 25) {
+        results.push({ name: 'Ubuntu 26.04 LTS', href: '/isohub/os/ubuntu/', status: 'warn', label: 'Below recommended', reason: 'Minimum spec is 4 GB RAM and 25 GB storage (try Xubuntu/Lubuntu for lower specs).' });
+      } else {
+        results.push({ name: 'Ubuntu 26.04 LTS', href: '/isohub/os/ubuntu/', status: 'ok', label: 'Compatible', reason: 'Works with or without TPM 2.0 and supports UEFI Secure Boot.' });
+      }
+
+      // Linux Mint 27
+      if (platform === 'pc-32') {
+        results.push({ name: 'Linux Mint 27', href: '/isohub/os/linux-mint/', status: 'err', label: 'Unsupported', reason: 'Linux Mint 27 is 64-bit (x86_64) only.' });
+      } else if (platform === 'mac-silicon') {
+        results.push({ name: 'Linux Mint 27', href: '/isohub/os/linux-mint/', status: 'err', label: 'Unsupported', reason: 'Targets x86_64 hardware only.' });
+      } else if (ram < 2 || disk < 20) {
+        results.push({ name: 'Linux Mint 27', href: '/isohub/os/linux-mint/', status: 'err', label: 'Insufficient RAM/disk', reason: 'Minimum requirement is 2 GB RAM and 20 GB storage.' });
+      } else {
+        results.push({ name: 'Linux Mint 27', href: '/isohub/os/linux-mint/', status: 'ok', label: 'Compatible', reason: ram >= 4 ? 'Meets recommended specs for Cinnamon, MATE, or Xfce.' : 'Meets minimum specs; Xfce edition recommended for 2 GB RAM.' });
+      }
+
+      // macOS 27 Golden Gate
+      if (platform !== 'mac-silicon') {
+        results.push({ name: 'macOS 27 Golden Gate', href: '/isohub/os/macos/', status: 'err', label: 'Unsupported', reason: platform === 'mac-intel' ? 'Intel Macs are not supported by macOS 27.' : 'Requires Apple silicon Mac hardware.' });
+      } else if (ram < 8 || disk < 30) {
+        results.push({ name: 'macOS 27 Golden Gate', href: '/isohub/os/macos/', status: 'warn', label: 'Check storage/RAM', reason: 'Keep 30 GB+ free storage and check your Mac model on Apple Support.' });
+      } else {
+        results.push({ name: 'macOS 27 Golden Gate', href: '/isohub/os/macos/', status: 'ok', label: 'Compatible', reason: 'Apple silicon Macs (M1+) are eligible for macOS 27.' });
+      }
+
+      // Windows 10 22H2
+      if (platform === 'mac-silicon') {
+        results.push({ name: 'Windows 10 22H2', href: '/isohub/os/windows-10/', status: 'err', label: 'Unsupported', reason: 'Apple silicon Macs do not officially support bare-metal Windows 10.' });
+      } else if (ram < 2 || disk < 32) {
+        results.push({ name: 'Windows 10 22H2', href: '/isohub/os/windows-10/', status: 'err', label: 'Insufficient RAM/disk', reason: 'Needs 2 GB RAM (64-bit) and 32 GB storage.' });
+      } else {
+        results.push({ name: 'Windows 10 22H2', href: '/isohub/os/windows-10/', status: 'warn', label: 'Standard support ended', reason: 'Runs on hardware, but standard support ended Oct 14, 2025 (Consumer ESU through Oct 12, 2027).' });
+      }
+
+      tbody.replaceChildren();
+      results.forEach((r) => {
+        const tr = document.createElement('tr');
+        const tdName = document.createElement('td');
+        const a = document.createElement('a');
+        a.href = r.href;
+        a.style.fontWeight = '600';
+        a.textContent = r.name;
+        tdName.appendChild(a);
+
+        const tdBadge = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = `badge badge-${r.status}`;
+        badge.textContent = r.label;
+        tdBadge.appendChild(badge);
+
+        const tdReason = document.createElement('td');
+        tdReason.className = 'small';
+        tdReason.textContent = r.reason;
+
+        tr.append(tdName, tdBadge, tdReason);
+        tbody.appendChild(tr);
+      });
+    };
+
+    [platformEl, tpmEl, uefiEl, ramEl, diskEl].forEach((el) => el.addEventListener('change', evaluate));
+    evaluate();
+  }
+</script>

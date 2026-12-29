@@ -1,0 +1,59 @@
+{
+  "id": "zorin-os",
+  "name": "Zorin OS",
+  "shortName": "Zorin OS",
+  "vendor": "Zorin Group",
+  "category": "linux",
+  "tier": "distro",
+  "version": "18.2",
+  "releaseDate": "2026-12-09",
+  "endOfSupport": "2029-06-30",
+  "supportNote": "Zorin OS 18 series receives updates and security patches until at least June 2029.",
+  "license": "free",
+  "licenseLabel": "Free Core edition",
+  "architecture": ["x86_64"],
+  "summary": "Ubuntu-based desktop Linux tailored for users moving from Windows or macOS, with familiar layout presets and a lightweight Lite option.",
+  "tagline": "Approachable Linux desktop with familiar Windows-style layouts.",
+  "tags": ["Beginner", "Windows-like", "64-bit", "Ubuntu-based"],
+  "officialUrl": "https://zorin.com/os/download/",
+  "checksumUrl": "https://zorin.com/os/download/",
+  "downloadOptions": [
+    {
+      "name": "Zorin OS 18.2 Core",
+      "description": "Free edition with standard desktop layouts and preinstalled productivity apps.",
+      "url": "https://zorin.com/os/download/"
+    }
+  ],
+  "requirements": {
+    "cpu": "1 GHz dual-core 64-bit processor",
+    "ramMinGb": 2,
+    "ramLabel": "2 GB minimum (4 GB+ recommended)",
+    "storageMinGb": 15,
+    "storageLabel": "15 GB minimum (Core)",
+    "display": "1024 x 768 minimum",
+    "tpm": "not-required",
+    "secureBoot": "Supported (signed Ubuntu-based shim)",
+    "firmware": "UEFI or Legacy BIOS"
+  },
+  "ratings": {
+    "beginner": 5,
+    "gaming": 3,
+    "privacy": 5,
+    "oldHardware": 4,
+    "customization": 4,
+    "development": 4
+  },
+  "strengths": [
+    "Polished, approachable default desktop for Windows switchers",
+    "Includes straightforward guidance for installing common Windows apps via Wine/Bottles"
+  ],
+  "tradeOffs": [
+    "64-bit x86_64 only; some extra desktop layouts are limited to the paid Pro edition"
+  ],
+  "installSteps": [
+    { "title": "Download Zorin OS 18.2 Core", "detail": "Get the official ISO directly from zorin.com/os/download/." },
+    { "title": "Verify and boot live USB", "detail": "Check the SHA-256 hash, flash to USB, and test or install via the graphical wizard." }
+  ],
+  "lastVerified": "2026-12-29",
+  "verificationNote": "Verified Zorin OS 18.2 release date (2026-12-09) and official download URL on zorin.com."
+}

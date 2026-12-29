@@ -1,0 +1,265 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OsLogo from '../../components/OsLogo.astro';
+import StepsList from '../../components/StepsList.astro';
+import Callout from '../../components/Callout.astro';
+import { formatDate, getSupportInfo, withBase } from '../../lib/os';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('os');
+  return entries.map((entry) => ({
+    params: { id: entry.data.id },
+    props: { os: entry.data },
+  }));
+}
+
+const { os } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const support = getSupportInfo(os);
+const badgeClass =
+  support.status === 'ended'
+    ? 'badge badge-err'
+    : support.status === 'ending-soon'
+      ? 'badge badge-warn'
+      : support.status === 'supported'
+        ? 'badge badge-ok'
+        : 'badge';
+
+const tpmText =
+  os.requirements.tpm === 'required'
+    ? 'TPM 2.0 required'
+    : os.requirements.tpm === 'not-required'
+      ? 'Not required'
+      : 'Apple silicon hardware security';
+
+const downloadActionLabel =
+  os.id === 'macos'
+    ? 'Open Apple Support'
+    : os.id === 'windows-11'
+      ? 'Get ISO or Media Creation Tool'
+      : `Download ${os.name} from ${os.vendor}`;
+---
+
+<BaseLayout
+  title={`${os.name} (${os.version})`}
+  description={`${os.name} ${os.version} official download links, specification table, lifecycle dates, and installation steps.`}
+>
+  <div data-os-theme={os.id}>
+    <section class="os-detail-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href={withBase('', base)}>Systems</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{os.name}</span>
+        </nav>
+
+        <div class="os-detail-title-row">
+          <div class="os-logo-wrap os-detail-logo">
+            <OsLogo id={os.id} size={28} />
+          </div>
+          <div>
+            <h1 class="mb-2">
+              {os.name} <span class="muted">({os.version}{os.codename ? ` ${os.codename}` : ''})</span>
+            </h1>
+            <div class="flex-row">
+              <span class={badgeClass}>{support.label}</span>
+              <span class="badge">{os.vendor}</span>
+              <span class="badge">{os.licenseLabel}</span>
+              <span class="badge mono">{os.architecture.join(', ')}</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="measure">{os.summary}</p>
+
+        <div class="flex-row">
+          <a class="btn btn-primary" href={os.officialUrl} target="_blank" rel="noopener noreferrer">
+            {downloadActionLabel}
+          </a>
+          <a class="btn btn-secondary" href={withBase(`compare/?ids=${os.id}`, base)}>
+            Compare with another OS
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        {support.status === 'ended' && (
+          <Callout variant="err" title="Standard support has ended">
+            <p>{os.supportNote}</p>
+          </Callout>
+        )}
+
+        {os.id === 'macos' && (
+          <Callout variant="warn" title="Apple silicon Mac hardware required">
+            <p>{os.requirements.hardwareNote}</p>
+          </Callout>
+        )}
+
+        {os.id === 'linux-mint' && (
+          <Callout variant="info" title="64-bit architecture only">
+            <p>{os.requirements.hardwareNote}</p>
+          </Callout>
+        )}
+
+        <h2 class="mb-4">Download, Verify &amp; Install</h2>
+        <div class="os-three-step">
+          <div class="step-pillar">
+            <span class="step-num">01</span>
+            <h3>Download</h3>
+            <p class="small mb-3">Get the official release directly from {os.vendor}. Avoid third-party mirrors.</p>
+            <a class="small" href={os.officialUrl} target="_blank" rel="noopener noreferrer">Open official download page</a>
+          </div>
+          <div class="step-pillar">
+            <span class="step-num">02</span>
+            <h3>Verify</h3>
+            <p class="small mb-3">
+              {os.checksumUrl
+                ? 'Check the downloaded file against the vendor SHA-256 hash before flashing.'
+                : 'Use official vendor installer tools or signed updates to ensure integrity.'}
+            </p>
+            <a class="small" href={withBase('verify/', base)}>Open local SHA-256 verifier</a>
+          </div>
+          <div class="step-pillar">
+            <span class="step-num">03</span>
+            <h3>Install</h3>
+            <p class="small mb-3">Back up personal files first, then follow the checklist below or review our dual-boot guide.</p>
+            <a class="small" href={withBase('guides/', base)}>Read installation guides</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight section-divider">
+      <div class="container">
+        <h2 class="mb-4">System Specifications</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Specification</th>
+                <th scope="col">Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Current version</th>
+                <td>{os.version}{os.codename ? ` ("${os.codename}")` : ''}</td>
+              </tr>
+              <tr>
+                <th scope="row">Release date</th>
+                <td>{formatDate(os.releaseDate)}</td>
+              </tr>
+              <tr>
+                <th scope="row">End of standard support</th>
+                <td>{formatDate(os.endOfSupport)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Support note</th>
+                <td>{os.supportNote}</td>
+              </tr>
+              <tr>
+                <th scope="row">Processor</th>
+                <td>{os.requirements.cpu}</td>
+              </tr>
+              <tr>
+                <th scope="row">Memory (RAM)</th>
+                <td>{os.requirements.ramLabel}</td>
+              </tr>
+              <tr>
+                <th scope="row">Storage</th>
+                <td>{os.requirements.storageLabel}</td>
+              </tr>
+              <tr>
+                <th scope="row">Display</th>
+                <td>{os.requirements.display}</td>
+              </tr>
+              <tr>
+                <th scope="row">TPM</th>
+                <td>{tpmText}</td>
+              </tr>
+              <tr>
+                <th scope="row">Secure Boot</th>
+                <td>{os.requirements.secureBoot}</td>
+              </tr>
+              <tr>
+                <th scope="row">Firmware</th>
+                <td>{os.requirements.firmware}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        {os.requirements.hardwareNote && os.id !== 'macos' && os.id !== 'linux-mint' && (
+          <Callout variant="info" title="Hardware note">
+            <p>{os.requirements.hardwareNote}</p>
+          </Callout>
+        )}
+
+        {os.requirements.compatibleModels && os.requirements.compatibleModels.length > 0 && (
+          <div class="mt-5">
+            <h3>Compatible Mac Models</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Model Family</th>
+                    <th scope="col">Minimum Supported</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {os.requirements.compatibleModels.map((item) => (
+                    <tr>
+                      <td><strong>{item.model}</strong></td>
+                      <td>{item.requirement}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <section class="section-tight section-divider">
+      <div class="container">
+        <div class="two-col">
+          <div class="card">
+            <h3>Strengths</h3>
+            <ul class="os-list">
+              {os.strengths.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Trade-offs</h3>
+            <ul class="os-list">
+              {os.tradeOffs.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight section-divider">
+      <div class="container">
+        <h2>Step-by-Step Installation</h2>
+        <StepsList steps={os.installSteps} />
+      </div>
+    </section>
+
+    <section class="section-tight section-divider">
+      <div class="container">
+        <p class="xs muted measure mb-0">
+          <strong>Verification record:</strong> Last verified on <span class="mono">{os.lastVerified}</span>. {os.verificationNote}
+        </p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

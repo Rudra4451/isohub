@@ -1,0 +1,97 @@
+{
+  "id": "ubuntu",
+  "name": "Ubuntu",
+  "shortName": "Ubuntu",
+  "vendor": "Canonical",
+  "category": "linux",
+  "tier": "primary",
+  "version": "26.04 LTS",
+  "releaseDate": "2026-04-23",
+  "endOfSupport": "2031-04-30",
+  "supportNote": "Standard security maintenance through April 2031 (5 years). Extended to 2036 with optional Ubuntu Pro / ESM.",
+  "license": "free",
+  "licenseLabel": "Free & open source",
+  "architecture": ["x86_64", "arm64"],
+  "summary": "Widely documented Linux distribution with 5-year LTS security updates, strong developer tooling, and signed UEFI Secure Boot support.",
+  "tagline": "Long-term supported Linux with broad hardware and developer documentation.",
+  "tags": ["LTS", "Development", "Open Source", "Privacy", "Server"],
+  "officialUrl": "https://ubuntu.com/download/desktop",
+  "checksumUrl": "https://ubuntu.com/tutorials/how-to-verify-ubuntu",
+  "legacyPage": "ubuntu.html",
+  "downloadOptions": [
+    {
+      "name": "Ubuntu Desktop 26.04 LTS",
+      "description": "Full desktop edition with GNOME for laptops and workstations. Supports UEFI Secure Boot out of the box on most hardware.",
+      "url": "https://ubuntu.com/download/desktop"
+    },
+    {
+      "name": "Ubuntu Server",
+      "description": "Minimal command-line image for servers, VMs, and home lab deployments.",
+      "url": "https://ubuntu.com/download/server"
+    },
+    {
+      "name": "Official Ubuntu Flavours",
+      "description": "Community editions using alternative desktops such as Kubuntu (KDE), Xubuntu (Xfce), and Lubuntu (LXQt).",
+      "url": "https://ubuntu.com/desktop/flavours"
+    }
+  ],
+  "requirements": {
+    "cpu": "2 GHz dual-core 64-bit processor",
+    "ramMinGb": 4,
+    "ramLabel": "4 GB minimum (8 GB+ recommended)",
+    "storageMinGb": 25,
+    "storageLabel": "25 GB minimum (SSD recommended)",
+    "display": "1024 x 768 minimum",
+    "tpm": "not-required",
+    "secureBoot": "Supported (signed shim; disabling usually unnecessary)",
+    "firmware": "UEFI or Legacy BIOS",
+    "hardwareNote": "Secure Boot works with standard signed kernels. You typically only need to enroll a MOK key or adjust Secure Boot when using unsigned third-party kernel modules."
+  },
+  "ratings": {
+    "beginner": 4,
+    "gaming": 3,
+    "privacy": 5,
+    "oldHardware": 4,
+    "customization": 5,
+    "development": 5
+  },
+  "strengths": [
+    "Five years of standard security maintenance through April 2031 (optional 10 years with Ubuntu Pro)",
+    "Largest Linux troubleshooting and developer community",
+    "Live USB session lets you test Wi-Fi, audio, and display before installing"
+  ],
+  "tradeOffs": [
+    "Uses Snap packages by default for several desktop apps, which some users prefer to replace",
+    "Windows-only software and kernel-level anti-cheat games do not run natively",
+    "Default GNOME desktop layout differs from Windows taskbar conventions"
+  ],
+  "installSteps": [
+    {
+      "title": "Download and verify the ISO",
+      "detail": "Download Ubuntu 26.04 LTS from ubuntu.com and verify its SHA-256 checksum on the Verify page."
+    },
+    {
+      "title": "Flash to a USB drive (8 GB+)",
+      "detail": "Write the ISO using balenaEtcher, Rufus (DD or ISO mode), or Ventoy."
+    },
+    {
+      "title": "Back up existing files",
+      "detail": "If dual-booting or erasing the disk, back up all important data first."
+    },
+    {
+      "title": "Boot the live session",
+      "detail": "Restart and pick the USB drive from your boot menu (F12, F2, DEL, or ESC). Secure Boot can usually stay enabled."
+    },
+    {
+      "title": "Test hardware, then install",
+      "detail": "Choose Try Ubuntu to confirm Wi-Fi and display work, then launch Install Ubuntu and choose Erase disk or Alongside existing OS."
+    },
+    {
+      "title": "Update system packages",
+      "detail": "After rebooting and removing the USB drive, install available updates.",
+      "command": "sudo apt update && sudo apt upgrade"
+    }
+  ],
+  "lastVerified": "2026-12-29",
+  "verificationNote": "Verified Ubuntu 26.04 LTS release date (2026-04-23), 5-year standard support end (April 2031), and official download/verification URLs on ubuntu.com."
+}

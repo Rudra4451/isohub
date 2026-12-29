@@ -1,0 +1,86 @@
+{
+  "id": "windows-10",
+  "name": "Windows 10",
+  "shortName": "Win 10",
+  "vendor": "Microsoft",
+  "category": "windows",
+  "tier": "primary",
+  "version": "22H2",
+  "releaseDate": "2022-10-18",
+  "endOfSupport": "2025-10-14",
+  "supportNote": "Standard support ended Oct 14, 2025. Consumer Extended Security Updates (ESU) run through Oct 12, 2027 for personal devices.",
+  "license": "paid",
+  "licenseLabel": "License required",
+  "architecture": ["x86_64", "x86"],
+  "summary": "Legacy Windows release for older hardware that cannot run Windows 11. Standard support has ended; personal devices should enroll in Consumer ESU or plan a migration.",
+  "tagline": "Legacy Windows release; standard support ended Oct 2025.",
+  "tags": ["Legacy", "No TPM", "ESU", "x86_64"],
+  "officialUrl": "https://www.microsoft.com/en-us/software-download/windows10",
+  "legacyPage": "windows10.html",
+  "downloadOptions": [
+    {
+      "name": "Windows 10 Disk Image (ISO)",
+      "description": "Official Windows 10 22H2 ISO from Microsoft. Suitable for clean installs on legacy hardware or enrolled ESU systems.",
+      "url": "https://www.microsoft.com/en-us/software-download/windows10"
+    },
+    {
+      "name": "Windows 10 Consumer ESU Information",
+      "description": "Microsoft's official details on enrolling eligible personal devices for security updates through October 12, 2027.",
+      "url": "https://www.microsoft.com/en-us/windows/end-of-support"
+    }
+  ],
+  "requirements": {
+    "cpu": "1 GHz or faster compatible processor",
+    "ramMinGb": 2,
+    "ramLabel": "2 GB (64-bit) / 1 GB (32-bit); 4 GB+ recommended",
+    "storageMinGb": 32,
+    "storageLabel": "32 GB minimum (SSD recommended)",
+    "display": "800 x 600 minimum",
+    "tpm": "not-required",
+    "secureBoot": "Not required (UEFI or Legacy BIOS)",
+    "firmware": "UEFI or Legacy BIOS",
+    "hardwareNote": "No TPM 2.0 requirement. Standard free updates ended Oct 14, 2025; only critical/important security fixes continue via Consumer ESU through Oct 12, 2027."
+  },
+  "ratings": {
+    "beginner": 4,
+    "gaming": 4,
+    "privacy": 2,
+    "oldHardware": 3,
+    "customization": 3,
+    "development": 3
+  },
+  "strengths": [
+    "Runs on older PCs without TPM 2.0 or Windows 11 CPU whitelist restrictions",
+    "Broad compatibility with older Windows drivers and software",
+    "Consumer ESU extends security-only fixes on personal devices until Oct 12, 2027"
+  ],
+  "tradeOffs": [
+    "Standard free support ended October 14, 2025; no new features or general support",
+    "Consumer ESU is restricted to personal, non-commercial devices",
+    "Migrating to Windows 11 or Linux is strongly recommended for long-term daily use"
+  ],
+  "installSteps": [
+    {
+      "title": "Decide whether Windows 10 is still the right choice",
+      "detail": "Because standard support ended on Oct 14, 2025, install Windows 10 only if you plan to enroll in Consumer ESU (ends Oct 12, 2027) or have hardware-specific legacy requirements."
+    },
+    {
+      "title": "Back up all data",
+      "detail": "Save personal files, license keys, and driver backups to an external drive before starting."
+    },
+    {
+      "title": "Download official 22H2 media",
+      "detail": "Download the official Windows 10 ISO or Media Creation Tool directly from Microsoft."
+    },
+    {
+      "title": "Create a bootable USB drive (8 GB+)",
+      "detail": "Write the installer to an 8 GB or larger USB drive using the Media Creation Tool or Rufus."
+    },
+    {
+      "title": "Install and apply updates",
+      "detail": "Boot from USB, select Custom install for a clean setup, remove the USB after reboot, and enroll in ESU if eligible."
+    }
+  ],
+  "lastVerified": "2026-12-29",
+  "verificationNote": "Verified standard end of support (2025-10-14) and Consumer ESU extension through 2027-10-12 on official Microsoft documentation."
+}

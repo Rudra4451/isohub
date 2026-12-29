@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Callout from '../../components/Callout.astro';
+import StepsList from '../../components/StepsList.astro';
+import { withBase } from '../../lib/os';
+
+const base = import.meta.env.BASE_URL;
+
+const steps = [
+  {
+    title: 'Copy personal files off the internal drive',
+    detail: 'Back up Desktop, Documents, Pictures, Downloads, Videos, and any project folders to an external drive or cloud storage. Do not leave your only copy on a second partition of the same SSD.',
+  },
+  {
+    title: 'Export browser data and app configs',
+    detail: 'Sync or export bookmarks, saved passwords (prefer a dedicated password manager), SSH keys, GPG keys, and local database dumps.',
+  },
+  {
+    title: 'Record Windows activation and BitLocker keys',
+    detail: 'Most modern Windows PCs store their OEM license in firmware, and Microsoft accounts link digital licenses. Save your BitLocker 48-digit recovery key if drive encryption is on.',
+  },
+  {
+    title: 'Create a Timeshift snapshot or Time Machine backup (if upgrading)',
+    detail: 'On macOS, run Time Machine to an external disk. On Linux, configure Timeshift before major upgrades so you can roll back system files.',
+  },
+  {
+    title: 'Verify you can actually open the backup',
+    detail: 'Disconnect nothing until you open a handful of backed-up files on the external drive or cloud web UI to confirm they are readable and complete.',
+  },
+];
+---
+
+<BaseLayout
+  title="Pre-Install Backup Guide"
+  description="Practical backup checklist before performing a clean operating system install or resizing disk partitions."
+>
+  <section class="section-tight section-band">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href={withBase('guides/', base)}>Guides</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Backup</span>
+      </nav>
+      <h1 class="measure">Pre-Install Backup Checklist</h1>
+      <p class="measure mb-0">
+        Complete these checks before wiping a drive, reinstalling Windows, or shrinking partitions for dual-boot.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container measure">
+      <Callout variant="info" title="Keep two copies of critical data">
+        <p>
+          If possible, keep one copy on an external USB drive (unplugged during OS installation) and one copy in encrypted cloud storage.
+        </p>
+      </Callout>
+
+      <StepsList steps={steps} />
+    </div>
+  </section>
+</BaseLayout>

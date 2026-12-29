@@ -1,29 +1,48 @@
-# Contribution Guidelines
+# Contributing to ISO Hub
 
-Thank you for considering contributing to IsHub! We welcome contributions of all kinds, including bug reports, feature requests, code contributions, adherence to code style standards, and participation in testing procedures. Below are the guidelines for each type of contribution:
+Thanks for helping keep ISO Hub accurate and useful.
 
-## Bug Reports
-- Please ensure that the bug has not already been reported.
-- Use the issue template to provide details about the bug, including steps to reproduce it, expected behavior, and actual behavior.
-- Include your environment details, such as OS version and browser, if applicable.
+## What We Welcome
 
-## Feature Requests
-- Check if the feature request has been discussed or is already open.
-- Provide a clear description of the feature, why it is needed, and any relevant use cases.
-- If possible, discuss potential implementation ideas or designs.
+- Verified operating system version, release date, or end-of-support updates
+- Corrections to system requirements, Secure Boot notes, or installation guides
+- Official vendor download or checksum verification links (never third-party mirrors)
+- Accessibility, UI, and test improvements
 
-## Code Contributions
-- Follow the existing codebase’s structure and naming conventions.
-- Ensure your code is well-tested and consider edge cases.
-- Submit your contributions via a pull request, ideally after discussing your changes in an issue or during community meetings.
+## Updating OS Data
 
-## Code Style Standards
-- Follow the established style guide for this project, which is based on [specific coding standards, e.g., PEP 8 for Python].
-- Run linters and formatters as instructed in the `CONTRIBUTING.md` file to maintain consistency.
+All operating system entries live in `src/content/os/*.json` and are validated by Zod in `src/content.config.ts`.
 
-## Testing Procedures
-- Write tests for any new features or bug fixes you introduce.
-- Ensure all existing tests pass before submitting your contributions.
-- Consider using `pytest` or another testing framework mentioned in our documentation.
+1. Verify every version, date, requirement, and URL directly on the vendor's official website.
+2. Update `lastVerified` to the ISO date (`YYYY-MM-DD`) you checked it.
+3. Update `verificationNote` with what you checked and the official source.
+4. Never invent a version number, checksum, release date, or download URL.
 
-We appreciate your efforts and thank you for helping improve our project! Happy coding!
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+## Checks Before Opening a Pull Request
+
+```bash
+npm run check
+npm test
+npm run build
+```
+
+If you change interactive behavior, also run the Playwright end-to-end tests:
+
+```bash
+npm run test:e2e
+```
+
+## Code Style
+
+- Use TypeScript and semantic HTML.
+- Keep copy plain and factual. Avoid marketing superlatives and em dashes in UI text.
+- Never insert user-controlled strings into `innerHTML`.
+- Add `rel="noopener noreferrer"` to external links that open in a new tab.
+- Maintain WCAG 2.2 AA contrast in both light and dark themes.

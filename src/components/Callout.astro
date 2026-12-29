@@ -1,0 +1,16 @@
+---
+interface Props {
+  variant?: 'info' | 'warn' | 'err' | 'ok';
+  title?: string;
+}
+
+const { variant = 'info', title } = Astro.props;
+const cls = variant === 'info' ? 'callout' : `callout callout-${variant}`;
+---
+
+<div class={cls} role={variant === 'err' || variant === 'warn' ? 'note' : undefined}>
+  <div>
+    {title && <p><strong>{title}</strong></p>}
+    <slot />
+  </div>
+</div>

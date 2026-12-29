@@ -1,0 +1,42 @@
+---
+import type { OsEntryData } from '../content.config';
+
+interface Props {
+  requirements: OsEntryData['requirements'];
+}
+
+const { requirements } = Astro.props;
+const tpmLabel =
+  requirements.tpm === 'required'
+    ? 'TPM 2.0 required'
+    : requirements.tpm === 'not-required'
+      ? 'Not required'
+      : 'Built-in hardware security';
+---
+
+<div class="req-grid">
+  <div class="req-card">
+    <div class="req-label">Processor</div>
+    <div class="req-value">{requirements.cpu}</div>
+  </div>
+  <div class="req-card">
+    <div class="req-label">Memory (RAM)</div>
+    <div class="req-value">{requirements.ramLabel}</div>
+  </div>
+  <div class="req-card">
+    <div class="req-label">Storage</div>
+    <div class="req-value">{requirements.storageLabel}</div>
+  </div>
+  <div class="req-card">
+    <div class="req-label">Display</div>
+    <div class="req-value">{requirements.display}</div>
+  </div>
+  <div class="req-card">
+    <div class="req-label">TPM</div>
+    <div class="req-value">{tpmLabel}</div>
+  </div>
+  <div class="req-card">
+    <div class="req-label">Secure Boot &amp; Firmware</div>
+    <div class="req-value">{requirements.secureBoot}</div>
+  </div>
+</div>

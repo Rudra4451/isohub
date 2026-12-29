@@ -1,0 +1,98 @@
+{
+  "id": "linux-mint",
+  "name": "Linux Mint",
+  "shortName": "Mint",
+  "vendor": "Linux Mint Team",
+  "category": "linux",
+  "tier": "primary",
+  "version": "27",
+  "codename": "Adrien",
+  "releaseDate": "2026-12-18",
+  "endOfSupport": "2031-04-30",
+  "supportNote": "Based on the Ubuntu 26.04 LTS base with security updates supported until April 2031.",
+  "license": "free",
+  "licenseLabel": "Free & open source",
+  "architecture": ["x86_64"],
+  "summary": "Beginner-friendly 64-bit Linux distribution with a traditional desktop layout, low resource footprint, and built-in Timeshift backup tools.",
+  "tagline": "Traditional 64-bit Linux desktop suited for Windows switchers and older PCs.",
+  "tags": ["Beginner", "64-bit", "Old PC", "Windows-like", "Free"],
+  "officialUrl": "https://www.linuxmint.com/download.php",
+  "checksumUrl": "https://linuxmint-installation-guide.readthedocs.io/en/latest/verify.html",
+  "legacyPage": "mint.html",
+  "downloadOptions": [
+    {
+      "name": "Cinnamon Edition (Recommended)",
+      "description": "Primary Linux Mint desktop with a familiar panel, start menu, and system tray. 64-bit only.",
+      "url": "https://www.linuxmint.com/download.php"
+    },
+    {
+      "name": "MATE Edition",
+      "description": "Traditional desktop environment that uses slightly fewer resources than Cinnamon. 64-bit only.",
+      "url": "https://www.linuxmint.com/download.php"
+    },
+    {
+      "name": "Xfce Edition",
+      "description": "Lightweight desktop designed for modest or aging 64-bit computers. 64-bit only.",
+      "url": "https://www.linuxmint.com/download.php"
+    }
+  ],
+  "requirements": {
+    "cpu": "64-bit x86_64 processor (1 GHz+ dual-core recommended)",
+    "ramMinGb": 2,
+    "ramLabel": "2 GB minimum (4 GB recommended)",
+    "storageMinGb": 20,
+    "storageLabel": "20 GB minimum (100 GB recommended)",
+    "display": "1024 x 768 minimum",
+    "tpm": "not-required",
+    "secureBoot": "Supported on most UEFI systems (signed Ubuntu-based shim)",
+    "firmware": "UEFI or Legacy BIOS",
+    "hardwareNote": "Linux Mint 27 is 64-bit (x86_64) only. 32-bit x86 CPUs are not supported."
+  },
+  "ratings": {
+    "beginner": 5,
+    "gaming": 3,
+    "privacy": 5,
+    "oldHardware": 5,
+    "customization": 4,
+    "development": 4
+  },
+  "strengths": [
+    "Familiar bottom-panel and menu layout lowers the learning curve for Windows switchers",
+    "Runs smoothly on modest 64-bit hardware (2 GB minimum, 4 GB recommended)",
+    "No Snap packages by default; ships with Flatpak and Timeshift snapshots ready"
+  ],
+  "tradeOffs": [
+    "64-bit x86_64 only; older 32-bit PCs are no longer supported",
+    "Windows-only commercial apps and some anti-cheat games do not run natively",
+    "Cinnamon defaults prioritize stability over cutting-edge display features"
+  ],
+  "installSteps": [
+    {
+      "title": "Download and verify the ISO",
+      "detail": "Choose Cinnamon, MATE, or Xfce from linuxmint.com and verify the SHA-256 checksum against the official release file."
+    },
+    {
+      "title": "Create a bootable USB drive (8 GB+)",
+      "detail": "Flash the ISO using Rufus, balenaEtcher, or Ventoy."
+    },
+    {
+      "title": "Back up important data",
+      "detail": "Copy personal files to external storage before resizing or erasing partitions."
+    },
+    {
+      "title": "Boot into the live desktop",
+      "detail": "Select the USB drive from your boot menu. Secure Boot works on most systems, though third-party drivers may prompt for a MOK password."
+    },
+    {
+      "title": "Run the installer",
+      "detail": "Double-click Install Linux Mint on the desktop, select your keyboard/language, and choose clean install or dual-boot."
+    },
+    {
+      "title": "Configure Timeshift and updates",
+      "detail": "After rebooting, run Update Manager and enable Timeshift snapshots for easy rollback.",
+      "command": "sudo apt update && sudo apt upgrade"
+    }
+  ],
+  "lastVerified": "2026-12-29",
+  "verificationNote": "Verified Linux Mint 27 \"Adrien\" release date (2026-12-18), 64-bit requirements (2 GB RAM, 20 GB disk, 1024x768), and support through April 2031 on linuxmint.com."
+}

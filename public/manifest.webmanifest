@@ -1,0 +1,18 @@
+{
+  "name": "ISO Hub",
+  "short_name": "ISO Hub",
+  "description": "Official operating system downloads, lifecycle dates, SHA-256 verification, and installation guides.",
+  "start_url": "/isohub/",
+  "scope": "/isohub/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "/isohub/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

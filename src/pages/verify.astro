@@ -1,0 +1,290 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Callout from '../components/Callout.astro';
+import { withBase } from '../lib/os';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title="SHA-256 Checksum Verifier"
+  description="Drop a local ISO file to verify its SHA-256 checksum inside a Web Worker. Files never leave your device."
+>
+  <section class="section-tight section-band">
+    <div class="container">
+      <h1 class="measure">Verify an ISO file</h1>
+      <p class="measure mb-0">
+        Files are hashed locally in 4 MB chunks inside a Web Worker, so multi-gigabyte images never load fully into memory and never leave your device.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container narrow-container">
+      <div class="card">
+        <div class="field mb-4">
+          <span class="label">1. Select or drop a local ISO file</span>
+          <label class="drop-zone" id="drop-zone" for="iso-file">
+            <input id="iso-file" class="drop-zone-input" type="file" />
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" />
+            </svg>
+            <strong id="drop-title">Drop an ISO here, or click to choose a file</strong>
+            <span class="small muted" id="file-meta">Supports large files (multi-GB) locally</span>
+          </label>
+        </div>
+
+        <div class="field mb-4">
+          <label class="label" for="expected-hash">2. Expected SHA-256 checksum (optional)</label>
+          <textarea
+            id="expected-hash"
+            class="textarea"
+            rows="2"
+            placeholder="Paste the 64-character hex hash from the vendor's official page..."
+            spellcheck="false"
+            autocomplete="off"
+          ></textarea>
+          <span class="xs muted">Spaces and an optional leading <code>SHA256:</code> prefix are stripped automatically.</span>
+        </div>
+
+        <div class="flex-row mb-4">
+          <button type="button" class="btn btn-primary" id="start-hash">Compute SHA-256</button>
+          <button type="button" class="btn btn-secondary" id="cancel-hash" disabled>Cancel</button>
+          <button type="button" class="btn btn-secondary" id="clear-hash">Clear</button>
+        </div>
+
+        <div id="hash-progress-wrap" hidden class="mb-4">
+          <div class="flex-between small mb-2">
+            <span id="hash-progress-label">Hashing...</span>
+            <span id="hash-progress-pct" class="mono">0%</span>
+          </div>
+          <progress id="hash-progress-bar" class="progress-track" max="100" value="0"></progress>
+        </div>
+
+        <div id="hash-result" hidden></div>
+        <div id="hash-status" class="callout" hidden role="status" aria-live="polite">
+          <p id="hash-status-text"></p>
+        </div>
+        <div id="hash-next" class="flex-row mt-4" hidden>
+          <a class="btn btn-secondary btn-sm" href={withBase('guides/backup/', base)}>Pre-install backup guide</a>
+          <a class="btn btn-secondary btn-sm" href={withBase('guides/troubleshooting/', base)}>Troubleshooting guide</a>
+        </div>
+      </div>
+
+      <Callout variant="info" title="Get checksums from the vendor">
+        <p>
+          isohub never hardcodes ISO hashes because point releases update frequently.
+          Copy the official SHA-256 hash from your OS vendor's page linked under <a href={withBase('', base)}>Systems</a>.
+        </p>
+      </Callout>
+
+      <noscript>
+        <div class="callout callout-warn">
+          <p>JavaScript is required to hash files in the browser. On the command line, run <code>sha256sum file.iso</code> (Linux) or <code>Get-FileHash -Algorithm SHA256 file.iso</code> (PowerShell).</p>
+        </div>
+      </noscript>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { formatBytes, isValidSha256Hex, normalizeHexHash } from '../lib/sha256';
+  import ShaWorker from '../workers/sha256.worker.ts?worker';
+
+  const dropZone = document.getElementById('drop-zone');
+  const dropTitle = document.getElementById('drop-title');
+  const fileInput = document.getElementById('iso-file') as HTMLInputElement | null;
+  const fileMeta = document.getElementById('file-meta');
+  const expectedInput = document.getElementById('expected-hash') as HTMLTextAreaElement | null;
+  const startBtn = document.getElementById('start-hash') as HTMLButtonElement | null;
+  const cancelBtn = document.getElementById('cancel-hash') as HTMLButtonElement | null;
+  const clearBtn = document.getElementById('clear-hash') as HTMLButtonElement | null;
+  const progWrap = document.getElementById('hash-progress-wrap');
+  const progLabel = document.getElementById('hash-progress-label');
+  const progPct = document.getElementById('hash-progress-pct');
+  const progBar = document.getElementById('hash-progress-bar') as HTMLProgressElement | null;
+  const resultEl = document.getElementById('hash-result');
+  const statusEl = document.getElementById('hash-status');
+  const statusText = document.getElementById('hash-status-text');
+  const nextEl = document.getElementById('hash-next');
+
+  if (dropZone && dropTitle && fileInput && expectedInput && startBtn && cancelBtn && clearBtn && progWrap && progLabel && progPct && progBar && resultEl && statusEl && statusText && nextEl) {
+    let worker: Worker | null = null;
+    let selectedFile: File | null = null;
+    let lastComputedHash = '';
+
+    const setStatus = (variant: 'info' | 'warn' | 'err' | 'ok', text: string) => {
+      statusEl.className = variant === 'info' ? 'callout' : `callout callout-${variant}`;
+      statusText.textContent = text;
+      statusEl.hidden = false;
+    };
+
+    const setFile = (file: File | null) => {
+      selectedFile = file;
+      lastComputedHash = '';
+      resultEl.hidden = true;
+      statusEl.hidden = true;
+      nextEl.hidden = true;
+      if (file) {
+        dropTitle.textContent = file.name;
+        if (fileMeta) fileMeta.textContent = `${formatBytes(file.size)} · ready to hash locally`;
+      } else {
+        dropTitle.textContent = 'Drop an ISO here, or click to choose a file';
+        if (fileMeta) fileMeta.textContent = 'Supports large files (multi-GB) locally';
+      }
+    };
+
+    const renderComparison = () => {
+      if (!lastComputedHash) return;
+      resultEl.replaceChildren();
+      resultEl.hidden = false;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'field mb-3';
+
+      const lbl = document.createElement('div');
+      lbl.className = 'label';
+      lbl.textContent = 'Computed SHA-256';
+
+      const pre = document.createElement('pre');
+      pre.className = 'mb-2';
+      const code = document.createElement('code');
+      code.textContent = lastComputedHash;
+      pre.appendChild(code);
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn btn-secondary btn-sm';
+      copyBtn.textContent = 'Copy hash';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(lastComputedHash);
+          copyBtn.textContent = 'Copied';
+        } catch {
+          copyBtn.textContent = 'Select hash above to copy';
+        }
+      });
+
+      wrap.append(lbl, pre, copyBtn);
+      resultEl.appendChild(wrap);
+      nextEl.hidden = false;
+
+      const rawExpected = expectedInput.value.trim();
+      if (!rawExpected) {
+        setStatus('info', 'Hash computed. Paste the official vendor SHA-256 checksum above to compare.');
+        return;
+      }
+
+      const normalized = normalizeHexHash(rawExpected);
+      if (!isValidSha256Hex(normalized)) {
+        setStatus('warn', 'The expected value is not a valid 64-character hexadecimal SHA-256 hash.');
+        return;
+      }
+
+      if (normalized === lastComputedHash) {
+        setStatus('ok', 'Match: the computed SHA-256 hash is identical to the expected hash.');
+      } else {
+        setStatus('err', 'Mismatch: the file hash does NOT match the expected hash. Do not flash or install this file.');
+      }
+    };
+
+    const stopWorker = () => {
+      if (worker) {
+        worker.terminate();
+        worker = null;
+      }
+      startBtn.disabled = false;
+      cancelBtn.disabled = true;
+    };
+
+    fileInput.addEventListener('change', () => {
+      setFile(fileInput.files?.[0] || null);
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('is-dragover');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('is-dragover');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('is-dragover');
+      const dropped = e.dataTransfer?.files?.[0];
+      if (dropped) setFile(dropped);
+    });
+
+    expectedInput.addEventListener('input', () => {
+      if (lastComputedHash) renderComparison();
+    });
+
+    startBtn.addEventListener('click', () => {
+      if (!selectedFile) {
+        setStatus('warn', 'Choose or drop a local file before computing its SHA-256 hash.');
+        return;
+      }
+
+      stopWorker();
+      lastComputedHash = '';
+      resultEl.hidden = true;
+      statusEl.hidden = true;
+      nextEl.hidden = true;
+      progWrap.hidden = false;
+      progBar.value = 0;
+      progPct.textContent = '0%';
+      progLabel.textContent = `Hashing ${selectedFile.name}...`;
+      startBtn.disabled = true;
+      cancelBtn.disabled = false;
+
+      worker = new ShaWorker();
+      worker.onmessage = (event: MessageEvent) => {
+        const msg = event.data;
+        if (msg.type === 'progress') {
+          progBar.value = msg.percent;
+          progPct.textContent = `${msg.percent}%`;
+          progLabel.textContent = `Processed ${formatBytes(msg.processed)} of ${formatBytes(msg.total)}`;
+        } else if (msg.type === 'done') {
+          progBar.value = 100;
+          progPct.textContent = '100%';
+          progLabel.textContent = `Finished hashing ${msg.name}`;
+          lastComputedHash = msg.hash;
+          stopWorker();
+          renderComparison();
+        } else if (msg.type === 'cancelled') {
+          progWrap.hidden = true;
+          stopWorker();
+          setStatus('warn', 'Verification cancelled.');
+        } else if (msg.type === 'error') {
+          progWrap.hidden = true;
+          stopWorker();
+          setStatus('err', `Could not read file: ${msg.message}`);
+        }
+      };
+
+      worker.onerror = () => {
+        progWrap.hidden = true;
+        stopWorker();
+        setStatus('err', 'Worker error while reading the file. Try selecting the file again.');
+      };
+
+      worker.postMessage({ type: 'start', file: selectedFile });
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      if (worker) {
+        worker.postMessage({ type: 'cancel' });
+        setTimeout(() => stopWorker(), 200);
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      stopWorker();
+      fileInput.value = '';
+      expectedInput.value = '';
+      setFile(null);
+      progWrap.hidden = true;
+    });
+  }
+</script>

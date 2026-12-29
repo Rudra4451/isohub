@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/os';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title="Installation Troubleshooting Guide"
+  description="Solutions for common OS installation issues: USB not booting, Secure Boot MOK prompts, Wi-Fi missing in live USB, and SHA-256 mismatches."
+>
+  <section class="section-tight section-band">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href={withBase('guides/', base)}>Guides</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Troubleshooting</span>
+      </nav>
+      <h1 class="measure">Installation Troubleshooting</h1>
+      <p class="measure mb-0">
+        Common problems encountered while creating bootable media, booting into installers, and verifying ISO images.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container measure">
+      <div class="steps-list">
+        <article class="card">
+          <h2>USB drive does not appear in boot menu</h2>
+          <ul class="os-list">
+            <li>Try a different USB port (rear motherboard ports are more reliable than front-panel hubs).</li>
+            <li>Rewrite the ISO using Rufus (DD image mode for Linux ISOs) or balenaEtcher.</li>
+            <li>Verify your firmware is set to UEFI boot for modern GPT installers, or enable Legacy/CSM only for older OSes.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2>SHA-256 checksum mismatch</h2>
+          <ul class="os-list">
+            <li>Do not flash or install an ISO whose checksum does not match the vendor's published hash.</li>
+            <li>Confirm you copied the hash for the exact version, edition, and architecture you downloaded.</li>
+            <li>Re-download the file over a wired or stable Wi-Fi connection and verify again on the <a href={withBase('verify/', base)}>Verify page</a>.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2>Linux asks to enroll a MOK key during Secure Boot</h2>
+          <p class="mb-2">
+            Ubuntu, Linux Mint, Fedora, and Debian support Secure Boot with signed bootloaders. If you install proprietary
+            NVIDIA or Wi-Fi drivers during setup, the installer may ask you to set a temporary password to enroll a Machine Owner Key (MOK).
+          </p>
+          <p class="mb-0">
+            On the blue MokManager screen at first reboot, choose <strong>Enroll MOK</strong>, enter that password, and reboot.
+          </p>
+        </article>
+
+        <article class="card">
+          <h2>Windows installer says no drives were found</h2>
+          <p class="mb-0">
+            Some Intel laptops ship with Intel VMD/RST enabled in BIOS. Either load the manufacturer's Intel RST storage driver during Windows setup,
+            or switch SATA operation from RAID/VMD to AHCI (note: changing this on an existing Windows install requires booting Safe Mode once first).
+          </p>
+        </article>
+
+        <article class="card">
+          <h2>Wi-Fi works on Windows but not in Linux live USB</h2>
+          <p class="mb-0">
+            Test using Ethernet or USB phone tethering temporarily so you can install updates and check Additional Drivers (Ubuntu/Mint)
+            or RPM Fusion (Fedora) for proprietary wireless firmware.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

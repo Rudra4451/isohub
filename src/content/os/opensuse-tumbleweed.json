@@ -1,0 +1,60 @@
+{
+  "id": "opensuse-tumbleweed",
+  "name": "openSUSE Tumbleweed",
+  "shortName": "openSUSE",
+  "vendor": "openSUSE Project",
+  "category": "linux",
+  "tier": "distro",
+  "version": "Rolling",
+  "releaseDate": "2011-04-06",
+  "endOfSupport": null,
+  "supportNote": "Tested rolling release backed by automated openQA snapshots and Btrfs rollback.",
+  "license": "free",
+  "licenseLabel": "Free & open source",
+  "architecture": ["x86_64", "arm64"],
+  "summary": "Continuously updated, automated-test-verified rolling Linux distribution with Btrfs Snapper rollback by default.",
+  "tagline": "Automated-tested rolling release with built-in Btrfs snapshots.",
+  "tags": ["Rolling", "Btrfs", "Snapshots", "KDE"],
+  "officialUrl": "https://get.opensuse.org/tumbleweed/",
+  "checksumUrl": "https://get.opensuse.org/tumbleweed/",
+  "downloadOptions": [
+    {
+      "name": "openSUSE Tumbleweed Offline / Network ISO",
+      "description": "Official snapshots from get.opensuse.org with checksum files.",
+      "url": "https://get.opensuse.org/tumbleweed/"
+    }
+  ],
+  "requirements": {
+    "cpu": "2 GHz dual-core 64-bit processor",
+    "ramMinGb": 2,
+    "ramLabel": "2 GB minimum (4 GB+ recommended)",
+    "storageMinGb": 40,
+    "storageLabel": "40 GB recommended (for Btrfs snapshots)",
+    "display": "1024 x 768 minimum",
+    "tpm": "not-required",
+    "secureBoot": "Supported (signed shim)",
+    "firmware": "UEFI or Legacy BIOS"
+  },
+  "ratings": {
+    "beginner": 3,
+    "gaming": 4,
+    "privacy": 5,
+    "oldHardware": 3,
+    "customization": 5,
+    "development": 5
+  },
+  "strengths": [
+    "Automated openQA testing catches regressions before snapshots ship",
+    "Bootable Btrfs Snapper snapshots allow quick rollback after a bad update"
+  ],
+  "tradeOffs": [
+    "Frequent large updates consume more bandwidth than fixed-point LTS releases",
+    "Smaller community footprint than Ubuntu or Fedora for beginner tutorials"
+  ],
+  "installSteps": [
+    { "title": "Download snapshot ISO", "detail": "Download the offline or network image from get.opensuse.org/tumbleweed/." },
+    { "title": "Verify and install", "detail": "Confirm the SHA-256 checksum, flash to USB, and keep the default Btrfs snapshot layout." }
+  ],
+  "lastVerified": "2026-12-29",
+  "verificationNote": "Verified official Tumbleweed download URL and rolling release model on get.opensuse.org."
+}

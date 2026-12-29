@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#F5F7FB"/>
+  <rect x="64" y="64" width="1072" height="502" rx="20" fill="#FFFFFF" stroke="#D5DBE8" stroke-width="2"/>
+  <g transform="translate(116,138) scale(2.4)">
+    <path d="M14.5 4A12 12 0 1 0 28 17.5h-6.5a5.5 5.5 0 1 1-7-7V4Z" fill="#10142B"/>
+    <path d="M18.2 2.2A12 12 0 0 1 29.8 13.8h-6.4a5.5 5.5 0 0 0-5.2-5.2V2.2Z" fill="#2B45FF"/>
+    <rect x="12.5" y="12.5" width="6.5" height="6.5" rx="1" fill="#10142B"/>
+  </g>
+  <text x="216" y="198" font-family="system-ui, -apple-system, sans-serif" font-size="52" font-weight="800" fill="#10142B" letter-spacing="-1.5">isohub</text>
+  <text x="116" y="318" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800" fill="#10142B" letter-spacing="-1.8">Choose your next</text>
+  <text x="116" y="388" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="800" fill="#2B45FF" letter-spacing="-1.8">operating system.</text>
+  <text x="116" y="468" font-family="system-ui, -apple-system, sans-serif" font-size="26" fill="#3A415C">Official vendor downloads, lifecycle dates, and local SHA-256 verification.</text>
+  <rect x="116" y="502" width="110" height="8" rx="4" fill="#0067B8"/>
+  <rect x="238" y="502" width="110" height="8" rx="4" fill="#C2410C"/>
+  <rect x="360" y="502" width="110" height="8" rx="4" fill="#2F6F28"/>
+  <rect x="482" y="502" width="110" height="8" rx="4" fill="#475569"/>
+  <rect x="604" y="502" width="110" height="8" rx="4" fill="#294172"/>
+</svg>

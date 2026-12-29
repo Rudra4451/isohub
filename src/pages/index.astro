@@ -1,0 +1,493 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OsLogo from '../components/OsLogo.astro';
+import { formatDate, getSupportInfo, sortPrimaryFirst, withBase } from '../lib/os';
+
+const base = import.meta.env.BASE_URL;
+const allEntries = sortPrimaryFirst(await getCollection('os'));
+const byId = new Map(allEntries.map((e) => [e.data.id, e.data]));
+
+const selectorIds = ['windows-11', 'ubuntu', 'linux-mint', 'macos', 'fedora'];
+const actionLabels: Record<string, string> = {
+  'windows-11': 'Get Windows 11 ISO or tool',
+  ubuntu: 'Download Ubuntu ISO',
+  'linux-mint': 'Download Linux Mint ISO',
+  macos: 'Open Apple Support',
+  fedora: 'Download Fedora ISO',
+};
+const distributionLabels: Record<string, string> = {
+  'windows-11': 'Microsoft ISO & Media Creation Tool',
+  ubuntu: 'Canonical official ISO',
+  'linux-mint': 'Linux Mint official ISO mirrors',
+  macos: 'macOS Software Update (no ISO)',
+  fedora: 'Fedora Media Writer & ISO',
+};
+
+const selectorItems = selectorIds
+  .map((id) => byId.get(id))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x))
+  .map((os) => {
+    const info = getSupportInfo(os);
+    return {
+      id: os.id,
+      name: os.name,
+      shortName: os.shortName,
+      vendor: os.vendor,
+      version: os.version,
+      codename: os.codename ?? '',
+      summary: os.summary,
+      ram: `${os.requirements.ramMinGb} GB min`,
+      storage: `${os.requirements.storageMinGb} GB min`,
+      tpm:
+        os.requirements.tpm === 'required'
+          ? 'TPM 2.0 required'
+          : os.requirements.tpm === 'not-required'
+            ? 'Not required'
+            : 'Built-in security',
+      architecture: os.architecture.join(', '),
+      license: os.licenseLabel,
+      supportLabel: info.label,
+      supportStatus: info.status,
+      endOfSupport: os.endOfSupport ? formatDate(os.endOfSupport) : os.version === 'Rolling' ? 'Rolling' : 'Unscheduled',
+      distribution: distributionLabels[os.id] ?? os.vendor,
+      primaryAction: actionLabels[os.id] ?? `Get ${os.name}`,
+      officialUrl: os.officialUrl,
+      checksumUrl: os.checksumUrl ?? '',
+      detailHref: withBase(`os/${os.id}/`, base),
+    };
+  });
+
+const defaultOs = selectorItems[0];
+const win11 = byId.get('windows-11')!;
+const ubuntu = byId.get('ubuntu')!;
+const mint = byId.get('linux-mint')!;
+const macos = byId.get('macos')!;
+const otherEntries = allEntries.filter(
+  (e) => !['windows-11', 'ubuntu', 'linux-mint', 'macos'].includes(e.data.id)
+);
+---
+
+<BaseLayout
+  title="isohub"
+  description="Choose your next operating system. Official downloads, lifecycle dates, requirements, and local SHA-256 verification."
+>
+  <section class="hero-workbench" aria-labelledby="hero-heading">
+    <div class="container hero-grid">
+      <div>
+        <h1 id="hero-heading" class="hero-title">
+          Choose your next operating system
+        </h1>
+        <p class="hero-lead">
+          Pick a drive to inspect version, support dates, and system requirements. Every download opens the vendor's official page.
+        </p>
+        <p class="hero-meta-line">
+          Verified <span class="mono">2026-12-29</span> · No mirrors · No tracking cookies
+        </p>
+      </div>
+
+      <div
+        class="drive-workbench"
+        id="os-selector"
+        data-items={JSON.stringify(selectorItems)}
+        data-os-theme={defaultOs.id}
+      >
+        <div class="drive-rack" role="tablist" aria-label="Select an operating system">
+          {selectorItems.map((os, idx) => (
+            <button
+              type="button"
+              class="drive-btn"
+              role="tab"
+              id={`tab-${os.id}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls="drive-panel"
+              data-drive-id={os.id}
+              data-os-theme={os.id}
+            >
+              <span class="drive-btn-row">
+                <span class="drive-dot" aria-hidden="true">
+                  <OsLogo id={os.id} size={15} />
+                </span>
+                <span class="drive-text">
+                  <span class="drive-name">{os.shortName}</span>
+                  <span class="drive-ver">{os.version}</span>
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div
+          id="drive-panel"
+          class="drive-panel"
+          role="tabpanel"
+          aria-labelledby={`tab-${defaultOs.id}`}
+          data-os-theme={defaultOs.id}
+        >
+          <div class="drive-panel-head">
+            <div>
+              <h2 class="drive-panel-title" id="panel-name">{defaultOs.name}</h2>
+              <div class="drive-panel-vendor" id="panel-vendor">
+                {defaultOs.vendor} · {defaultOs.version}{defaultOs.codename ? ` (${defaultOs.codename})` : ''} · {defaultOs.distribution}
+              </div>
+            </div>
+            <span class="badge badge-ok" id="panel-support">{defaultOs.supportLabel}</span>
+          </div>
+
+          <dl class="drive-specs">
+            <div class="drive-spec">
+              <dt>RAM</dt>
+              <dd id="panel-ram">{defaultOs.ram}</dd>
+            </div>
+            <div class="drive-spec">
+              <dt>Storage</dt>
+              <dd id="panel-storage">{defaultOs.storage}</dd>
+            </div>
+            <div class="drive-spec">
+              <dt>Support until</dt>
+              <dd id="panel-eos">{defaultOs.endOfSupport}</dd>
+            </div>
+            <div class="drive-spec">
+              <dt>Architecture</dt>
+              <dd id="panel-arch">{defaultOs.architecture}</dd>
+            </div>
+            <div class="drive-spec">
+              <dt>License</dt>
+              <dd id="panel-license">{defaultOs.license}</dd>
+            </div>
+            <div class="drive-spec">
+              <dt>TPM</dt>
+              <dd id="panel-tpm">{defaultOs.tpm}</dd>
+            </div>
+          </dl>
+
+          <div class="drive-panel-actions">
+            <a
+              id="panel-cta"
+              class="btn btn-primary"
+              href={defaultOs.officialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {defaultOs.primaryAction}
+            </a>
+            <div class="drive-panel-links">
+              <a id="panel-detail" href={defaultOs.detailHref}>Specs &amp; guide</a>
+              <a
+                id="panel-checksum"
+                href={defaultOs.checksumUrl || withBase('verify/', base)}
+                target={defaultOs.checksumUrl ? '_blank' : undefined}
+                rel={defaultOs.checksumUrl ? 'noopener noreferrer' : undefined}
+                hidden={!defaultOs.checksumUrl}
+              >
+                Checksum page
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="systems">
+    <div class="container">
+      <div class="flex-between mb-5">
+        <div>
+          <h2 class="mb-2">Featured Operating Systems</h2>
+          <p class="small muted mb-0">
+            Jump straight to requirements, distribution details, and step-by-step installation guides.
+          </p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href={withBase('releases/', base)}>Release tracker</a>
+      </div>
+
+      <div class="editorial-tiles">
+        <article class="tile-feature" data-os-theme="windows-11">
+          <div>
+            <div class="flex-between mb-3">
+              <span class="os-logo-wrap"><OsLogo id="windows-11" size={24} /></span>
+              <span class="badge badge-ok">{getSupportInfo(win11).label}</span>
+            </div>
+            <h3>Windows 11 ({win11.version})</h3>
+            <p class="mb-4">Current Windows release. 4 GB RAM, 64 GB SSD, TPM 2.0 &amp; UEFI Secure Boot. Support through Oct 2028.</p>
+          </div>
+          <div class="flex-row">
+            <a class="btn btn-primary btn-sm" href={withBase('os/windows-11/', base)}>Open Windows 11 guide</a>
+            <a class="small" href={withBase('os/windows-10/', base)}>Using Windows 10?</a>
+          </div>
+        </article>
+
+        <div class="tile-stack">
+          <a class="tile-row" href={withBase('os/ubuntu/', base)} data-os-theme="ubuntu">
+            <div class="flex-row">
+              <span class="os-logo-wrap"><OsLogo id="ubuntu" size={20} /></span>
+              <div>
+                <h3 class="mb-0">{ubuntu.name} {ubuntu.version}</h3>
+                <span class="small muted">Supported through April 2031</span>
+              </div>
+            </div>
+            <span class="small muted">Details</span>
+          </a>
+
+          <a class="tile-row" href={withBase('os/linux-mint/', base)} data-os-theme="linux-mint">
+            <div class="flex-row">
+              <span class="os-logo-wrap"><OsLogo id="linux-mint" size={20} /></span>
+              <div>
+                <h3 class="mb-0">{mint.name} {mint.version}</h3>
+                <span class="small muted">64-bit desktop for Windows switchers</span>
+              </div>
+            </div>
+            <span class="small muted">Details</span>
+          </a>
+
+          <a class="tile-row" href={withBase('os/macos/', base)} data-os-theme="macos">
+            <div class="flex-row">
+              <span class="os-logo-wrap"><OsLogo id="macos" size={20} /></span>
+              <div>
+                <h3 class="mb-0">{macos.name}</h3>
+                <span class="small muted">Apple silicon Macs only</span>
+              </div>
+            </div>
+            <span class="small muted">Details</span>
+          </a>
+        </div>
+      </div>
+
+      <h3 class="mt-6 mb-3">More Linux distributions &amp; legacy Windows</h3>
+      <div class="ledger-grid">
+        {otherEntries.map((entry) => {
+          const os = entry.data;
+          const info = getSupportInfo(os);
+          return (
+            <a class="ledger-row" href={withBase(`os/${os.id}/`, base)}>
+              <div>
+                <strong>{os.name}</strong>
+                <div class="xs muted">{os.version}{os.codename ? ` (${os.codename})` : ''} · {os.vendor}</div>
+              </div>
+              <span class={info.status === 'ended' ? 'badge badge-err' : info.status === 'ending-soon' ? 'badge badge-warn' : 'badge'}>
+                {info.label}
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="choose-strip">
+        <div>
+          <h2 class="mb-2">Help me choose</h2>
+          <p class="mb-0">
+            Not sure what runs on your machine? Pick your hardware and main goal to jump directly into the rules-based selector.
+          </p>
+        </div>
+
+        <form action={withBase('quiz/', base)} method="get" class="choose-inputs">
+          <div class="field">
+            <label class="label" for="quick-hw">Hardware</label>
+            <select id="quick-hw" name="hw" class="select">
+              <option value="modern-pc">Modern PC (TPM 2.0)</option>
+              <option value="older-pc">Older PC (no TPM)</option>
+              <option value="apple-silicon-mac">Apple silicon Mac</option>
+              <option value="intel-mac">Intel Mac</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="quick-use">Primary use</label>
+            <select id="quick-use" name="use" class="select">
+              <option value="general">Browsing &amp; office</option>
+              <option value="gaming">Gaming</option>
+              <option value="development">Development</option>
+              <option value="creative">Audio, video &amp; design</option>
+            </select>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">Continue to selector</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-divider">
+    <div class="container two-col">
+      <div class="card">
+        <h2>Compare side by side</h2>
+        <p>
+          Put 2 or 3 operating systems next to each other across RAM, storage, TPM, Secure Boot, support dates, and trade-offs. Toggle differences only to focus on what changes.
+        </p>
+        <a class="btn btn-secondary" href={withBase('compare/', base)}>Open comparison tool</a>
+      </div>
+
+      <div class="card">
+        <h2>Verify before you flash</h2>
+        <p>
+          Drop a downloaded ISO file into the local SHA-256 verifier. It hashes multi-gigabyte images in 4 MB chunks inside a Web Worker; your file never leaves your device.
+        </p>
+        <a class="btn btn-secondary" href={withBase('verify/', base)}>Open SHA-256 verifier</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-divider">
+    <div class="container">
+      <h2 class="mb-3">Practical Guides</h2>
+      <div class="guide-ledger">
+        <a class="guide-ledger-item" href={withBase('guides/backup/', base)}>
+          <h3 class="mb-0">Pre-install backup</h3>
+          <p class="small mb-0">Files, browser data, and BitLocker recovery keys to copy before resizing or erasing disks.</p>
+          <span class="small muted">Read guide</span>
+        </a>
+        <a class="guide-ledger-item" href={withBase('guides/dual-boot/', base)}>
+          <h3 class="mb-0">Dual-booting safely</h3>
+          <p class="small mb-0">Install Linux alongside Windows on UEFI hardware without breaking your bootloader.</p>
+          <span class="small muted">Read guide</span>
+        </a>
+        <a class="guide-ledger-item" href={withBase('guides/troubleshooting/', base)}>
+          <h3 class="mb-0">Troubleshooting</h3>
+          <p class="small mb-0">Fix USB boot failures, Secure Boot MOK prompts, checksum mismatches, and missing Wi-Fi.</p>
+          <span class="small muted">Read guide</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <noscript>
+    <div class="container mb-5">
+      <div class="callout">
+        <p>JavaScript is disabled. Use the links under Featured Operating Systems above to open every OS detail page and official vendor download directly.</p>
+      </div>
+    </div>
+  </noscript>
+</BaseLayout>
+
+<script>
+  interface SelectorItem {
+    id: string;
+    name: string;
+    shortName: string;
+    vendor: string;
+    version: string;
+    codename: string;
+    summary: string;
+    ram: string;
+    storage: string;
+    tpm: string;
+    architecture: string;
+    license: string;
+    supportLabel: string;
+    supportStatus: string;
+    endOfSupport: string;
+    distribution: string;
+    primaryAction: string;
+    officialUrl: string;
+    checksumUrl: string;
+    detailHref: string;
+  }
+
+  const root = document.getElementById('os-selector');
+  const panel = document.getElementById('drive-panel');
+
+  if (root && panel) {
+    const items: SelectorItem[] = JSON.parse(root.dataset.items || '[]');
+    const byId = new Map(items.map((item) => [item.id, item]));
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-drive-id]'));
+
+    const setText = (id: string, text: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+
+    const selectOs = (id: string, updateUrl: boolean) => {
+      const item = byId.get(id);
+      if (!item) return;
+
+      root.setAttribute('data-os-theme', item.id);
+      panel.setAttribute('data-os-theme', item.id);
+      panel.setAttribute('aria-labelledby', `tab-${item.id}`);
+
+      buttons.forEach((btn) => {
+        const selected = btn.dataset.driveId === item.id;
+        btn.setAttribute('aria-selected', String(selected));
+      });
+
+      setText('panel-name', item.name);
+      setText('panel-vendor', `${item.vendor} · ${item.version}${item.codename ? ` (${item.codename})` : ''} · ${item.distribution}`);
+      setText('panel-ram', item.ram);
+      setText('panel-storage', item.storage);
+      setText('panel-tpm', item.tpm);
+      setText('panel-arch', item.architecture);
+      setText('panel-license', item.license);
+      setText('panel-eos', item.endOfSupport);
+
+      const supportEl = document.getElementById('panel-support');
+      if (supportEl) {
+        supportEl.textContent = item.supportLabel;
+        supportEl.className =
+          item.supportStatus === 'ended'
+            ? 'badge badge-err'
+            : item.supportStatus === 'ending-soon'
+              ? 'badge badge-warn'
+              : item.supportStatus === 'supported'
+                ? 'badge badge-ok'
+                : 'badge';
+      }
+
+      const cta = document.getElementById('panel-cta') as HTMLAnchorElement | null;
+      if (cta) {
+        cta.href = item.officialUrl;
+        cta.textContent = item.primaryAction;
+      }
+
+      const detail = document.getElementById('panel-detail') as HTMLAnchorElement | null;
+      if (detail) {
+        detail.href = item.detailHref;
+      }
+
+      const checksum = document.getElementById('panel-checksum') as HTMLAnchorElement | null;
+      if (checksum) {
+        if (item.checksumUrl) {
+          checksum.href = item.checksumUrl;
+          checksum.hidden = false;
+        } else {
+          checksum.hidden = true;
+        }
+      }
+
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('os', item.id);
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get('os');
+    if (initial && byId.has(initial)) {
+      selectOs(initial, false);
+    }
+
+    buttons.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.driveId) selectOs(btn.dataset.driveId, true);
+      });
+
+      btn.addEventListener('keydown', (e) => {
+        let nextIdx = -1;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') nextIdx = (idx + 1) % buttons.length;
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') nextIdx = (idx - 1 + buttons.length) % buttons.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = buttons.length - 1;
+
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          const nextBtn = buttons[nextIdx];
+          nextBtn.focus();
+          if (nextBtn.dataset.driveId) selectOs(nextBtn.dataset.driveId, true);
+        }
+      });
+    });
+  }
+</script>

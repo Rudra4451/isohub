@@ -1,0 +1,392 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { QUIZ_QUESTIONS } from '../lib/quiz';
+import { withBase } from '../lib/os';
+
+const base = import.meta.env.BASE_URL;
+const entries = (await getCollection('os'))
+  .filter((e) => e.data.tier === 'primary')
+  .map((e) => ({
+    id: e.data.id,
+    name: e.data.name,
+    version: e.data.version,
+    codename: e.data.codename ?? '',
+    href: withBase(`os/${e.data.id}/`, base),
+    officialUrl: e.data.officialUrl,
+  }));
+---
+
+<BaseLayout
+  title="Help Me Choose"
+  description="Transparent rules-based operating system selector. Filters out incompatible hardware first, explains every reason and trade-off, and handles ties cleanly."
+>
+  <section class="section-tight section-band">
+    <div class="container">
+      <h1 class="measure">Help me choose</h1>
+      <p class="measure mb-0">
+        A rules-based selector. Incompatible systems are excluded first (for example, macOS 27 requires Apple silicon), then remaining options are scored transparently.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container narrow-container">
+      <div
+        id="quiz-app"
+        class="card"
+        data-questions={JSON.stringify(QUIZ_QUESTIONS)}
+        data-os-meta={JSON.stringify(entries)}
+        data-compare-base={withBase('compare/', base)}
+      >
+        <div id="quiz-progress-wrap" class="mb-4">
+          <div class="flex-between small muted mb-2">
+            <span id="quiz-step-label">Question 1 of 5</span>
+            <span id="quiz-pct-label" class="mono">0%</span>
+          </div>
+          <progress id="quiz-progress-bar" class="progress-track" max="100" value="0"></progress>
+        </div>
+
+        <form id="quiz-form" novalidate>
+          <fieldset id="quiz-fieldset" class="option-group"></fieldset>
+          <p id="quiz-error" class="small mb-3" role="alert" hidden></p>
+          <div class="flex-between">
+            <button type="button" class="btn btn-secondary" id="quiz-back" disabled>Back</button>
+            <button type="submit" class="btn btn-primary" id="quiz-next">Next question</button>
+          </div>
+        </form>
+
+        <div id="quiz-results" hidden></div>
+      </div>
+
+      <noscript>
+        <div class="callout mt-4">
+          <p>JavaScript is required for the interactive selector. Browse all systems directly from <a href={withBase('', base)}>Systems</a>.</p>
+        </div>
+      </noscript>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import {
+    decodeQuizParams,
+    encodeQuizParams,
+    evaluateQuiz,
+    isCompleteAnswers,
+    type QuizAnswers,
+    type QuizQuestion,
+  } from '../lib/quiz';
+
+  interface OsMeta {
+    id: string;
+    name: string;
+    version: string;
+    codename: string;
+    href: string;
+    officialUrl: string;
+  }
+
+  const root = document.getElementById('quiz-app');
+  const form = document.getElementById('quiz-form') as HTMLFormElement | null;
+  const fieldset = document.getElementById('quiz-fieldset');
+  const stepLabel = document.getElementById('quiz-step-label');
+  const pctLabel = document.getElementById('quiz-pct-label');
+  const progressBar = document.getElementById('quiz-progress-bar') as HTMLProgressElement | null;
+  const backBtn = document.getElementById('quiz-back') as HTMLButtonElement | null;
+  const nextBtn = document.getElementById('quiz-next') as HTMLButtonElement | null;
+  const errorEl = document.getElementById('quiz-error');
+  const resultsEl = document.getElementById('quiz-results');
+  const progressWrap = document.getElementById('quiz-progress-wrap');
+
+  if (root && form && fieldset && stepLabel && pctLabel && progressBar && backBtn && nextBtn && errorEl && resultsEl && progressWrap) {
+    const questions: QuizQuestion[] = JSON.parse(root.dataset.questions || '[]');
+    const osMetaList: OsMeta[] = JSON.parse(root.dataset.osMeta || '[]');
+    const osById = new Map(osMetaList.map((o) => [o.id, o]));
+    const compareBase = root.dataset.compareBase || '/isohub/compare/';
+
+    let step = 0;
+    let answers: Partial<QuizAnswers> = {};
+
+    const renderQuestion = () => {
+      const q = questions[step];
+      const pct = Math.round((step / questions.length) * 100);
+      stepLabel.textContent = `Question ${step + 1} of ${questions.length}`;
+      pctLabel.textContent = `${pct}%`;
+      progressBar.value = pct;
+      backBtn.disabled = step === 0;
+      nextBtn.textContent = step === questions.length - 1 ? 'See recommendations' : 'Next question';
+      errorEl.hidden = true;
+      resultsEl.hidden = true;
+      form.hidden = false;
+      progressWrap.hidden = false;
+
+      fieldset.replaceChildren();
+      const legend = document.createElement('legend');
+      legend.className = 'mb-2';
+      legend.textContent = q.title;
+
+      const desc = document.createElement('p');
+      desc.className = 'small muted mb-4';
+      desc.textContent = q.description;
+
+      fieldset.append(legend, desc);
+      const savedValue = answers[q.id];
+
+      q.options.forEach((opt) => {
+        const label = document.createElement('label');
+        label.className = 'option-card';
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = q.id;
+        radio.value = opt.value;
+        radio.checked = savedValue === opt.value;
+
+        const textWrap = document.createElement('span');
+        const title = document.createElement('span');
+        title.className = 'option-title';
+        title.textContent = opt.label;
+        const detail = document.createElement('span');
+        detail.className = 'option-detail';
+        detail.textContent = opt.detail;
+
+        textWrap.append(title, detail);
+        label.append(radio, textWrap);
+        fieldset.appendChild(label);
+      });
+    };
+
+    const renderResults = (complete: QuizAnswers, updateUrl: boolean) => {
+      const outcome = evaluateQuiz(complete);
+      if (updateUrl) {
+        const qs = encodeQuizParams(complete);
+        window.history.replaceState({}, '', `${window.location.pathname}?${qs}`);
+      }
+
+      form.hidden = true;
+      progressWrap.hidden = true;
+      resultsEl.hidden = false;
+      resultsEl.replaceChildren();
+
+      const heading = document.createElement('h2');
+      heading.textContent = outcome.isTie
+        ? `Tie between ${outcome.winners.length} systems`
+        : 'Recommended operating system';
+      resultsEl.appendChild(heading);
+
+      const intro = document.createElement('p');
+      intro.className = 'small muted';
+      intro.textContent = outcome.isTie
+        ? 'These options received the same rule-based score for your answers. Compare their trade-offs below.'
+        : 'Ranked transparently using fixed scoring rules. Scores are point totals, not probabilities.';
+      resultsEl.appendChild(intro);
+
+      outcome.winners.forEach((w) => {
+        const meta = osById.get(w.id);
+        if (!meta) return;
+
+        const card = document.createElement('div');
+        card.className = 'card mb-4';
+        card.setAttribute('data-os-theme', meta.id);
+
+        const top = document.createElement('div');
+        top.className = 'flex-between mb-3';
+
+        const name = document.createElement('h3');
+        name.className = 'mb-0';
+        name.textContent = `${meta.name} (${meta.version}${meta.codename ? ` ${meta.codename}` : ''})`;
+
+        const score = document.createElement('span');
+        score.className = 'badge badge-info mono';
+        score.textContent = `Score: ${w.score}/${w.maxScore}`;
+
+        top.append(name, score);
+        card.appendChild(top);
+
+        if (w.reasons.length > 0) {
+          const rTitle = document.createElement('div');
+          rTitle.className = 'label mb-2';
+          rTitle.textContent = 'Why it fits';
+          const ul = document.createElement('ul');
+          ul.className = 'os-list mb-3';
+          w.reasons.forEach((r) => {
+            const li = document.createElement('li');
+            li.textContent = r;
+            ul.appendChild(li);
+          });
+          card.append(rTitle, ul);
+        }
+
+        if (w.tradeOffs.length > 0) {
+          const tTitle = document.createElement('div');
+          tTitle.className = 'label mb-2';
+          tTitle.textContent = 'Trade-offs to note';
+          const ul = document.createElement('ul');
+          ul.className = 'os-list mb-3';
+          w.tradeOffs.forEach((t) => {
+            const li = document.createElement('li');
+            li.textContent = t;
+            ul.appendChild(li);
+          });
+          card.append(tTitle, ul);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'flex-row';
+
+        const guideLink = document.createElement('a');
+        guideLink.className = 'btn btn-primary btn-sm';
+        guideLink.href = meta.href;
+        guideLink.textContent = 'View specs & install guide';
+
+        const officialLink = document.createElement('a');
+        officialLink.className = 'btn btn-secondary btn-sm';
+        officialLink.href = meta.officialUrl;
+        officialLink.target = '_blank';
+        officialLink.rel = 'noopener noreferrer';
+        officialLink.textContent = 'Official site';
+
+        actions.append(guideLink, officialLink);
+        card.appendChild(actions);
+        resultsEl.appendChild(card);
+      });
+
+      if (outcome.ranked.length > 1) {
+        const tableTitle = document.createElement('h3');
+        tableTitle.className = 'mt-5';
+        tableTitle.textContent = 'All eligible systems';
+        resultsEl.appendChild(tableTitle);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'table-wrap';
+        const tbl = document.createElement('table');
+        const tb = document.createElement('tbody');
+        outcome.ranked.forEach((item) => {
+          const meta = osById.get(item.id);
+          if (!meta) return;
+          const tr = document.createElement('tr');
+          const td1 = document.createElement('td');
+          const a = document.createElement('a');
+          a.href = meta.href;
+          a.textContent = meta.name;
+          td1.appendChild(a);
+          const td2 = document.createElement('td');
+          td2.className = 'mono';
+          td2.textContent = `${item.score}/${item.maxScore}`;
+          tr.append(td1, td2);
+          tb.appendChild(tr);
+        });
+        tbl.appendChild(tb);
+        wrap.appendChild(tbl);
+        resultsEl.appendChild(wrap);
+      }
+
+      if (outcome.excluded.length > 0) {
+        const exTitle = document.createElement('h3');
+        exTitle.className = 'mt-5';
+        exTitle.textContent = 'Excluded by hardware filters';
+        resultsEl.appendChild(exTitle);
+
+        const ul = document.createElement('ul');
+        ul.className = 'os-list';
+        outcome.excluded.forEach((ex) => {
+          const meta = osById.get(ex.id);
+          const li = document.createElement('li');
+          li.textContent = `${meta ? meta.name : ex.id}: ${ex.reason}`;
+          ul.appendChild(li);
+        });
+        resultsEl.appendChild(ul);
+      }
+
+      const controls = document.createElement('div');
+      controls.className = 'flex-row mt-5';
+
+      const compareIds = outcome.ranked.slice(0, 3).map((r) => r.id).join(',');
+      if (outcome.ranked.length >= 2) {
+        const cmp = document.createElement('a');
+        cmp.className = 'btn btn-secondary';
+        cmp.href = `${compareBase}?ids=${encodeURIComponent(compareIds)}`;
+        cmp.textContent = 'Compare top results';
+        controls.appendChild(cmp);
+      }
+
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'btn btn-secondary';
+      shareBtn.textContent = 'Copy result link';
+
+      const shareMsg = document.createElement('span');
+      shareMsg.className = 'small muted';
+      shareMsg.setAttribute('role', 'status');
+      shareMsg.setAttribute('aria-live', 'polite');
+
+      shareBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          shareMsg.textContent = 'Link copied.';
+        } catch {
+          shareMsg.textContent = 'Copy the URL from your address bar.';
+        }
+      });
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn btn-secondary';
+      editBtn.textContent = 'Change answers';
+      editBtn.addEventListener('click', () => {
+        step = 0;
+        renderQuestion();
+      });
+
+      const restartBtn = document.createElement('button');
+      restartBtn.type = 'button';
+      restartBtn.className = 'btn btn-primary';
+      restartBtn.textContent = 'Start over';
+      restartBtn.addEventListener('click', () => {
+        answers = {};
+        step = 0;
+        window.history.replaceState({}, '', window.location.pathname);
+        renderQuestion();
+      });
+
+      controls.append(editBtn, shareBtn, restartBtn, shareMsg);
+      resultsEl.appendChild(controls);
+    };
+
+    backBtn.addEventListener('click', () => {
+      if (step > 0) {
+        step--;
+        renderQuestion();
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = questions[step];
+      const checked = form.querySelector<HTMLInputElement>(`input[name="${q.id}"]:checked`);
+      if (!checked) {
+        errorEl.textContent = 'Please select an option to continue.';
+        errorEl.hidden = false;
+        return;
+      }
+
+      answers = { ...answers, [q.id]: checked.value };
+      if (step < questions.length - 1) {
+        step++;
+        renderQuestion();
+      } else if (isCompleteAnswers(answers)) {
+        renderResults(answers, true);
+      }
+    });
+
+    const decoded = decodeQuizParams(window.location.search);
+    if (decoded && isCompleteAnswers(decoded)) {
+      answers = decoded;
+      renderResults(decoded, false);
+    } else {
+      if (decoded) answers = decoded;
+      renderQuestion();
+    }
+  }
+</script>

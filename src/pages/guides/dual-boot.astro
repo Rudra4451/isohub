@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Callout from '../../components/Callout.astro';
+import StepsList from '../../components/StepsList.astro';
+import { withBase } from '../../lib/os';
+
+const base = import.meta.env.BASE_URL;
+
+const steps = [
+  {
+    title: 'Back up your data and save BitLocker recovery keys',
+    detail: 'Before resizing any partition, complete a full backup and check whether Windows Device Encryption or BitLocker is enabled. Save the 48-digit recovery key outside the PC.',
+  },
+  {
+    title: 'Disable Windows Fast Startup',
+    detail: 'Fast Startup leaves the NTFS partition in a hibernated state, which prevents Linux from safely mounting it and can cause corruption. Open Control Panel > Power Options > Choose what the power buttons do and uncheck Turn on fast startup.',
+  },
+  {
+    title: 'Shrink your Windows partition from inside Windows',
+    detail: 'Use Disk Management (diskmgmt.msc) to shrink your C: drive and leave unallocated space (at least 40 to 60 GB recommended for Linux). Do not format this space yet.',
+  },
+  {
+    title: 'Match the boot mode (UEFI with UEFI)',
+    detail: 'Boot the Linux USB in UEFI mode if Windows is installed in UEFI mode. Mixing Legacy BIOS and UEFI causes the boot menu to miss one of the operating systems.',
+  },
+  {
+    title: 'Install Linux into the unallocated space',
+    detail: 'Choose Install alongside Windows (or manual partitioning into the unallocated space). Ubuntu, Linux Mint, Fedora, and Debian share the existing EFI System Partition without erasing Windows.',
+  },
+  {
+    title: 'Check Secure Boot and system clock',
+    detail: 'Signed distributions work with Secure Boot enabled. If your clock jumps by several hours after switching between Windows and Linux, set Linux to use local RTC time.',
+    command: 'timedatectl set-local-rtc 1 --adjust-system-clock',
+  },
+];
+---
+
+<BaseLayout
+  title="Dual-Boot Guide"
+  description="How to install Linux alongside Windows safely on UEFI systems with BitLocker, Fast Startup, and Secure Boot considerations."
+>
+  <section class="section-tight section-band">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href={withBase('guides/', base)}>Guides</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Dual-Boot</span>
+      </nav>
+      <h1 class="measure">Dual-Booting Linux Alongside Windows</h1>
+      <p class="measure mb-0">
+        A safe checklist for installing Ubuntu, Linux Mint, or Fedora alongside an existing Windows installation on UEFI hardware.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container measure">
+      <Callout variant="warn" title="Do not skip the backup">
+        <p>
+          Partition resizing always carries a risk of data loss if power fails or the wrong disk is selected.
+          Read the <a href={withBase('guides/backup/', base)}>pre-install backup guide</a> first.
+        </p>
+      </Callout>
+
+      <StepsList steps={steps} />
+    </div>
+  </section>
+</BaseLayout>

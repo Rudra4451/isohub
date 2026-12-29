@@ -1,0 +1,95 @@
+{
+  "id": "macos",
+  "name": "macOS Golden Gate",
+  "shortName": "macOS 27",
+  "vendor": "Apple",
+  "category": "macos",
+  "tier": "primary",
+  "version": "27",
+  "codename": "Golden Gate",
+  "releaseDate": "2026-09-14",
+  "endOfSupport": null,
+  "supportNote": "Apple does not publish fixed end-of-support dates. Historically, major macOS releases receive security updates for roughly 3 years after launch.",
+  "license": "mac-only",
+  "licenseLabel": "Apple silicon Mac only",
+  "architecture": ["arm64 (Apple silicon)"],
+  "summary": "Apple's current desktop operating system, exclusive to Apple silicon Macs. Intel-based Macs are no longer supported starting with macOS 27.",
+  "tagline": "Apple silicon Macs only. Intel Mac support ended with macOS 27.",
+  "tags": ["Apple Silicon", "Creative", "Mac Only", "Unix"],
+  "officialUrl": "https://support.apple.com/en-us/105113",
+  "legacyPage": "macos.html",
+  "downloadOptions": [
+    {
+      "name": "System Settings > Software Update",
+      "description": "Recommended upgrade path on a compatible Apple silicon Mac. Preserves apps and user data.",
+      "url": "https://support.apple.com/en-us/105113"
+    },
+    {
+      "name": "Official Apple Download Instructions",
+      "description": "Apple Support guide for downloading current and supported older macOS installers (including for older Intel Macs).",
+      "url": "https://support.apple.com/en-us/102662"
+    }
+  ],
+  "requirements": {
+    "cpu": "Apple silicon (M-series) required; Intel Macs are not supported",
+    "ramMinGb": 8,
+    "ramLabel": "8 GB unified memory minimum on supported Macs",
+    "storageMinGb": 30,
+    "storageLabel": "30 GB+ free storage recommended for upgrade",
+    "display": "Built-in Mac display or supported external display",
+    "tpm": "na",
+    "secureBoot": "Apple Silicon Secure Boot (built-in hardware)",
+    "firmware": "Apple Silicon iBoot",
+    "hardwareNote": "macOS 27 Golden Gate dropped support for all Intel-based Macs. Intel Mac owners must remain on an older supported macOS release or switch OS.",
+    "compatibleModels": [
+      { "model": "MacBook Air", "requirement": "M1 (2020) and later" },
+      { "model": "MacBook Pro", "requirement": "14-inch and 16-inch (2021) and later" },
+      { "model": "iMac", "requirement": "24-inch (2021) and later" },
+      { "model": "Mac mini", "requirement": "M1 (2020) and later" },
+      { "model": "Mac Studio", "requirement": "All models (2022 and later)" },
+      { "model": "Mac Pro", "requirement": "M2 Ultra (2023) and later" }
+    ]
+  },
+  "ratings": {
+    "beginner": 4,
+    "gaming": 2,
+    "privacy": 4,
+    "oldHardware": 1,
+    "customization": 2,
+    "development": 5
+  },
+  "strengths": [
+    "Tight integration between Apple silicon hardware, power efficiency, and macOS",
+    "POSIX-compliant Unix foundation suitable for software and creative work",
+    "In-place upgrades preserve apps and personal files without erasing the drive"
+  ],
+  "tradeOffs": [
+    "Runs only on compatible Apple silicon Macs; no PC or Intel Mac support in macOS 27",
+    "Limited PC gaming catalog compared to Windows",
+    "Lower hardware and OS customization compared to Linux or custom PCs"
+  ],
+  "installSteps": [
+    {
+      "title": "Confirm your Mac uses Apple silicon",
+      "detail": "Open Apple menu > About This Mac and verify the Chip line lists Apple M1 or newer. Intel Macs cannot install macOS 27."
+    },
+    {
+      "title": "Back up with Time Machine",
+      "detail": "Connect an external drive and run a full Time Machine backup before upgrading."
+    },
+    {
+      "title": "Check free storage",
+      "detail": "Keep at least 30 GB of free disk space before downloading the installer."
+    },
+    {
+      "title": "Upgrade via Software Update",
+      "detail": "Open System Settings > General > Software Update and follow the prompts to download and install macOS 27."
+    },
+    {
+      "title": "Verify apps after reboot",
+      "detail": "Confirm critical apps, audio plugins, and developer tools launch correctly after the restart."
+    }
+  ],
+  "lastVerified": "2026-12-29",
+  "verificationNote": "Verified macOS 27 Golden Gate release date (2026-09-14) and Apple silicon-only hardware requirement via Apple Support documentation."
+}

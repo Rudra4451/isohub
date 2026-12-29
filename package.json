@@ -1,0 +1,31 @@
+{
+  "name": "isohub",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Trustworthy, static directory of official operating system ISO downloads, lifecycle dates, and installation guides.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.4.0",
+    "@fontsource/bricolage-grotesque": "^6.0.2",
+    "@fontsource/figtree": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^5.2.6",
+    "@fontsource/ibm-plex-sans": "^5.2.6",
+    "astro": "^5.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.52.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.2"
+  }
+}

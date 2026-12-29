@@ -1,0 +1,67 @@
+{
+  "id": "fedora",
+  "name": "Fedora Workstation",
+  "shortName": "Fedora",
+  "vendor": "Fedora Project",
+  "category": "linux",
+  "tier": "distro",
+  "version": "45",
+  "releaseDate": "2026-11-03",
+  "endOfSupport": "2027-12-07",
+  "supportNote": "Fedora releases are supported for roughly 13 months (two releases plus one month).",
+  "license": "free",
+  "licenseLabel": "Free & open source",
+  "architecture": ["x86_64", "arm64"],
+  "summary": "Up-to-date Linux workstation sponsored by Red Hat with current kernels, Wayland, GNOME, and native UEFI Secure Boot support.",
+  "tagline": "Current kernels and GNOME desktop on a 6-month release cycle.",
+  "tags": ["Workstation", "GNOME", "Current Kernel", "UEFI"],
+  "officialUrl": "https://fedoraproject.org/workstation/download",
+  "checksumUrl": "https://fedoraproject.org/security",
+  "downloadOptions": [
+    {
+      "name": "Fedora Workstation 45",
+      "description": "Flagship GNOME desktop edition with official checksum verification.",
+      "url": "https://fedoraproject.org/workstation/download"
+    },
+    {
+      "name": "Fedora KDE Plasma Desktop",
+      "description": "Official KDE Plasma edition for users who prefer a traditional layout.",
+      "url": "https://fedoraproject.org/kde/download"
+    }
+  ],
+  "requirements": {
+    "cpu": "2 GHz dual-core 64-bit processor",
+    "ramMinGb": 2,
+    "ramLabel": "2 GB minimum (4 GB+ recommended)",
+    "storageMinGb": 15,
+    "storageLabel": "15 GB minimum (20 GB+ recommended)",
+    "display": "1024 x 768 minimum",
+    "tpm": "not-required",
+    "secureBoot": "Supported out of the box (signed shim)",
+    "firmware": "UEFI or Legacy BIOS"
+  },
+  "ratings": {
+    "beginner": 4,
+    "gaming": 4,
+    "privacy": 5,
+    "oldHardware": 3,
+    "customization": 5,
+    "development": 5
+  },
+  "strengths": [
+    "Fast access to current Linux kernels, Mesa graphics drivers, and GNOME",
+    "Signed UEFI Secure Boot support without disabling firmware security",
+    "SELinux enabled by default for strong application confinement"
+  ],
+  "tradeOffs": [
+    "Shorter 13-month support window means upgrading twice a year or annually",
+    "Some proprietary codecs and NVIDIA drivers require enabling RPM Fusion"
+  ],
+  "installSteps": [
+    { "title": "Download Fedora 45", "detail": "Get Fedora Media Writer or the Workstation ISO from fedoraproject.org." },
+    { "title": "Verify and write to USB", "detail": "Verify the SHA-256 checksum and flash to an 8 GB+ USB drive." },
+    { "title": "Boot and install", "detail": "Boot the USB drive, test the live session, and run Install Fedora." }
+  ],
+  "lastVerified": "2026-12-29",
+  "verificationNote": "Verified Fedora 45 release date (2026-11-03) and official download URLs on fedoraproject.org."
+}

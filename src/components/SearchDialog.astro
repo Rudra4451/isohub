@@ -1,0 +1,253 @@
+---
+import { getCollection } from 'astro:content';
+import { sortPrimaryFirst, withBase } from '../lib/os';
+import type { SearchItem } from '../lib/search';
+
+const base = import.meta.env.BASE_URL;
+const entries = sortPrimaryFirst(await getCollection('os'));
+
+const items: SearchItem[] = [
+  ...entries.map((e) => ({
+    id: e.data.id,
+    title: e.data.name,
+    subtitle: `${e.data.version}${e.data.codename ? ` (${e.data.codename})` : ''} · ${e.data.vendor}`,
+    href: withBase(`os/${e.data.id}/`, base),
+    category: e.data.tier === 'primary' ? 'Operating System' : 'Linux Distribution',
+    keywords: `${e.data.summary} ${e.data.tags.join(' ')} ${e.data.licenseLabel} ${e.data.architecture.join(' ')}`,
+  })),
+  {
+    id: 'tool-compare',
+    title: 'Compare Operating Systems',
+    subtitle: 'Side-by-side comparison of 2 or 3 systems',
+    href: withBase('compare/', base),
+    category: 'Tool',
+    keywords: 'compare matrix requirements ratings differences',
+  },
+  {
+    id: 'tool-quiz',
+    title: 'OS Selector',
+    subtitle: 'Rules-based recommendation with hard hardware filters',
+    href: withBase('quiz/', base),
+    category: 'Tool',
+    keywords: 'quiz recommend choose selector mac pc gaming privacy',
+  },
+  {
+    id: 'tool-verify',
+    title: 'SHA-256 Checksum Verifier',
+    subtitle: 'Verify local ISO files in your browser without uploading',
+    href: withBase('verify/', base),
+    category: 'Tool',
+    keywords: 'sha256 hash checksum verify integrity security iso worker',
+  },
+  {
+    id: 'tool-releases',
+    title: 'Release & End-of-Support Tracker',
+    subtitle: 'Current versions, release dates, and support timelines',
+    href: withBase('releases/', base),
+    category: 'Reference',
+    keywords: 'eol eos end of support lifecycle dates esu lts',
+  },
+  {
+    id: 'tool-compat',
+    title: 'Hardware Compatibility Checklist',
+    subtitle: 'Check TPM 2.0, UEFI, Secure Boot, RAM, and storage',
+    href: withBase('compatibility/', base),
+    category: 'Tool',
+    keywords: 'tpm secure boot uefi bios ram disk hardware check',
+  },
+  {
+    id: 'guide-dualboot',
+    title: 'Dual-Boot Guide',
+    subtitle: 'Install Linux alongside Windows safely',
+    href: withBase('guides/dual-boot/', base),
+    category: 'Guide',
+    keywords: 'dual boot partition grub uefi bitlocker fast startup',
+  },
+  {
+    id: 'guide-backup',
+    title: 'Pre-Install Backup Guide',
+    subtitle: 'What to back up and verify before modifying disks',
+    href: withBase('guides/backup/', base),
+    category: 'Guide',
+    keywords: 'backup timeshift recovery bitlocker drive',
+  },
+  {
+    id: 'guide-troubleshooting',
+    title: 'Installation Troubleshooting Guide',
+    subtitle: 'USB boot failures, Secure Boot MOK, Wi-Fi, and checksum errors',
+    href: withBase('guides/troubleshooting/', base),
+    category: 'Guide',
+    keywords: 'troubleshoot boot usb secure boot mok wifi nvidia',
+  },
+];
+---
+
+<dialog
+  id="search-dialog"
+  class="search-dialog"
+  aria-label="Search ISO Hub"
+  data-search-items={JSON.stringify(items)}
+>
+  <div class="search-dialog-head">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+    </svg>
+    <input
+      id="search-dialog-input"
+      class="search-dialog-input"
+      type="search"
+      placeholder="Search OS, distro, lifecycle, or guide..."
+      autocomplete="off"
+      aria-label="Search operating systems and guides"
+      aria-controls="search-dialog-results"
+    />
+    <button type="button" class="btn btn-secondary btn-sm" data-search-close>
+      Esc
+    </button>
+  </div>
+
+  <ul id="search-dialog-results" class="search-results" role="listbox" aria-label="Search results"></ul>
+  <div id="search-dialog-empty" class="search-empty" hidden>No matching results.</div>
+</dialog>
+
+<script>
+  import { filterSearchItems, type SearchItem } from '../lib/search';
+
+  const dialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
+  const input = document.getElementById('search-dialog-input') as HTMLInputElement | null;
+  const list = document.getElementById('search-dialog-results') as HTMLUListElement | null;
+  const emptyEl = document.getElementById('search-dialog-empty') as HTMLElement | null;
+
+  if (dialog && input && list && emptyEl) {
+    let items: SearchItem[] = [];
+    try {
+      items = JSON.parse(dialog.dataset.searchItems || '[]') as SearchItem[];
+    } catch {
+      items = [];
+    }
+
+    let current: SearchItem[] = items;
+    let activeIndex = 0;
+
+    const renderResults = (query: string) => {
+      current = filterSearchItems(items, query).slice(0, 12);
+      activeIndex = 0;
+
+      // Safe DOM creation: never inject user input into innerHTML
+      list.replaceChildren();
+
+      if (current.length === 0) {
+        emptyEl.textContent = query.trim()
+          ? `No results found for "${query.trim()}".`
+          : 'No items available.';
+        emptyEl.hidden = false;
+        return;
+      }
+
+      emptyEl.hidden = true;
+
+      current.forEach((item, idx) => {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'presentation');
+
+        const link = document.createElement('a');
+        link.className = 'search-result-link';
+        link.href = item.href;
+        link.setAttribute('role', 'option');
+        link.setAttribute('aria-selected', String(idx === activeIndex));
+
+        const left = document.createElement('div');
+        const title = document.createElement('div');
+        title.style.fontWeight = '600';
+        title.textContent = item.title;
+
+        const sub = document.createElement('div');
+        sub.className = 'xs muted';
+        sub.textContent = item.subtitle;
+
+        left.append(title, sub);
+
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = item.category;
+
+        link.append(left, badge);
+        li.appendChild(link);
+        list.appendChild(li);
+      });
+    };
+
+    const updateSelection = () => {
+      const links = list.querySelectorAll<HTMLAnchorElement>('.search-result-link');
+      links.forEach((link, idx) => {
+        const isActive = idx === activeIndex;
+        link.setAttribute('aria-selected', String(isActive));
+        if (isActive) {
+          link.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    };
+
+    const openDialog = () => {
+      if (!dialog.open) {
+        renderResults(input.value);
+        dialog.showModal();
+        input.focus();
+      }
+    };
+
+    document.querySelectorAll('[data-search-open]').forEach((btn) => {
+      btn.addEventListener('click', openDialog);
+    });
+
+    document.querySelector('[data-search-close]')?.addEventListener('click', () => {
+      dialog.close();
+    });
+
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    input.addEventListener('input', () => {
+      renderResults(input.value);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (current.length > 0) {
+          activeIndex = (activeIndex + 1) % current.length;
+          updateSelection();
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (current.length > 0) {
+          activeIndex = (activeIndex - 1 + current.length) % current.length;
+          updateSelection();
+        }
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        dialog.close();
+      } else if (e.key === 'Enter') {
+        const target = current[activeIndex];
+        if (target) {
+          e.preventDefault();
+          dialog.close();
+          window.location.href = target.href;
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (dialog.open) {
+          dialog.close();
+        } else {
+          openDialog();
+        }
+      }
+    });
+  }
+</script>

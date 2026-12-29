@@ -1,0 +1,55 @@
+---
+import { withBase } from '../lib/os';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-heading">isohub</div>
+        <p class="small measure mb-3">
+          A static reference directory linking to official operating system downloads,
+          lifecycle dates, and practical installation guides. isohub does not host or mirror ISO files.
+        </p>
+        <p class="xs muted mb-0">
+          Not affiliated with Microsoft, Canonical, Apple, Fedora Project, the Linux Mint team, or any listed OS vendor.
+          Trademarks belong to their respective owners.
+        </p>
+      </div>
+
+      <div>
+        <div class="footer-heading">Operating Systems</div>
+        <ul class="footer-list">
+          <li><a href={withBase('os/windows-11/', base)}>Windows 11</a></li>
+          <li><a href={withBase('os/windows-10/', base)}>Windows 10</a></li>
+          <li><a href={withBase('os/ubuntu/', base)}>Ubuntu</a></li>
+          <li><a href={withBase('os/linux-mint/', base)}>Linux Mint</a></li>
+          <li><a href={withBase('os/fedora/', base)}>Fedora Workstation</a></li>
+          <li><a href={withBase('os/macos/', base)}>macOS Golden Gate</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-heading">Tools &amp; Guides</div>
+        <ul class="footer-list">
+          <li><a href={withBase('compare/', base)}>Compare Systems</a></li>
+          <li><a href={withBase('quiz/', base)}>Help Me Choose</a></li>
+          <li><a href={withBase('verify/', base)}>SHA-256 Verifier</a></li>
+          <li><a href={withBase('releases/', base)}>Release Tracker</a></li>
+          <li><a href={withBase('compatibility/', base)}>Compatibility Checklist</a></li>
+          <li><a href={withBase('guides/', base)}>Installation Guides</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>MIT License · Built with Astro (static, no tracking cookies)</span>
+      <span>
+        Data last verified: <span class="mono">2026-12-29</span> ·
+        <a href="https://github.com/Rudra4451/isohub" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      </span>
+    </div>
+  </div>
+</footer>

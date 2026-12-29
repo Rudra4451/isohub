@@ -1,0 +1,28 @@
+---
+interface Step {
+  title: string;
+  detail: string;
+  command?: string;
+}
+
+interface Props {
+  steps: Step[];
+}
+
+const { steps } = Astro.props;
+---
+
+<ol class="steps-list">
+  {steps.map((step, index) => (
+    <li>
+      <div class="step-num" aria-hidden="true">{index + 1}</div>
+      <div class="step-body">
+        <h3>{step.title}</h3>
+        <p>{step.detail}</p>
+        {step.command && (
+          <pre><code>{step.command}</code></pre>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>

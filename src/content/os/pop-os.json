@@ -1,0 +1,60 @@
+{
+  "id": "pop-os",
+  "name": "Pop!_OS",
+  "shortName": "Pop!_OS",
+  "vendor": "System76",
+  "category": "linux",
+  "tier": "distro",
+  "version": "26.04 LTS",
+  "releaseDate": "2026-11-25",
+  "endOfSupport": "2031-04-30",
+  "supportNote": "LTS release aligned with the Ubuntu 26.04 base.",
+  "license": "free",
+  "licenseLabel": "Free & open source",
+  "architecture": ["x86_64", "arm64"],
+  "summary": "Ubuntu-based distribution by System76 featuring the Rust-based COSMIC desktop environment and dedicated NVIDIA ISO builds.",
+  "tagline": "COSMIC desktop with dedicated NVIDIA GPU installer images.",
+  "tags": ["COSMIC", "NVIDIA", "Gaming", "Development"],
+  "officialUrl": "https://system76.com/pop/",
+  "checksumUrl": "https://system76.com/pop/download/",
+  "downloadOptions": [
+    {
+      "name": "Pop!_OS 26.04 LTS (Intel/AMD or NVIDIA)",
+      "description": "Separate official ISOs with open or proprietary NVIDIA drivers preinstalled.",
+      "url": "https://system76.com/pop/"
+    }
+  ],
+  "requirements": {
+    "cpu": "64-bit x86_64 or arm64 processor",
+    "ramMinGb": 4,
+    "ramLabel": "4 GB minimum (8 GB+ recommended)",
+    "storageMinGb": 20,
+    "storageLabel": "20 GB minimum",
+    "display": "1024 x 768 minimum",
+    "tpm": "not-required",
+    "secureBoot": "May require disabling Secure Boot during installation on some firmware",
+    "firmware": "UEFI (recommended)"
+  },
+  "ratings": {
+    "beginner": 4,
+    "gaming": 4,
+    "privacy": 5,
+    "oldHardware": 3,
+    "customization": 5,
+    "development": 5
+  },
+  "strengths": [
+    "Dedicated NVIDIA ISO simplifies gaming and GPU compute setup",
+    "Fast native Rust-based COSMIC desktop with tiling and workspace controls"
+  ],
+  "tradeOffs": [
+    "Custom systemd-boot setup differs from GRUB if you dual-boot with Windows",
+    "Secure Boot may need to be turned off on certain laptops"
+  ],
+  "installSteps": [
+    { "title": "Pick the right ISO", "detail": "Download the NVIDIA image if you have a GeForce GPU, otherwise use the standard Intel/AMD image." },
+    { "title": "Verify and flash", "detail": "Check the SHA-256 hash and flash to USB with balenaEtcher or Popsicle." }
+  ],
+  "lastVerified": "2026-12-29",
+  "verificationNote": "Verified Pop!_OS 26.04 LTS with COSMIC release and download URL on system76.com."
+}

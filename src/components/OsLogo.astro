@@ -1,0 +1,48 @@
+---
+interface Props {
+  id: string;
+  size?: number;
+}
+
+const { id, size = 22 } = Astro.props;
+---
+
+{id === 'windows-11' || id === 'windows-10' ? (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M2 4.5 10.5 3.3v7.9H2V4.5Zm9.7-1.4L22 1.7v9.5H11.7V3.1ZM2 12.6h8.5v7.9L2 19.3v-6.7Zm9.7 0H22v9.7l-10.3-1.4v-8.3Z" />
+  </svg>
+) : id === 'ubuntu' ? (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="12" cy="12" r="7.5" />
+    <circle cx="12" cy="4.2" r="1.8" fill="currentColor" stroke="none" />
+    <circle cx="18.7" cy="15.8" r="1.8" fill="currentColor" stroke="none" />
+    <circle cx="5.3" cy="15.8" r="1.8" fill="currentColor" stroke="none" />
+  </svg>
+) : id === 'linux-mint' ? (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M5 7h10a4 4 0 0 1 4 4v6H9a4 4 0 0 1-4-4V7Z" />
+    <path d="M9 10v4M12 10v4M15 10v4" stroke-linecap="round" />
+  </svg>
+) : id === 'macos' ? (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M16.5 12.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.1.8-.6 0-1.6-.8-2.7-.8-1.4 0-2.6.8-3.3 2-.1.2-1.4 2.4-.4 5.9.5 1.7 1.4 3.6 2.6 3.6 1 0 1.4-.6 2.6-.6 1.2 0 1.5.6 2.6.6 1.2 0 2-1.7 2.5-3.4.8-2.5.4-3.2.4-3.3ZM14.2 6.4c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2Z" />
+  </svg>
+) : id === 'fedora' ? (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M12 3a9 9 0 1 1-9 9V12a9 9 0 0 1 9-9Z" />
+    <path d="M12 17V9a2.5 2.5 0 0 1 5 0M9 12h6" stroke-linecap="round" />
+  </svg>
+) : id === 'debian' ? (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M12 20c-4.4 0-8-3.6-8-8s3.6-8 8-8 7 2.7 7 6.2c0 2.8-2 5-4.5 5-2.1 0-3.5-1.5-3.5-3.2 0-1.4 1-2.5 2.3-2.5" stroke-linecap="round" />
+  </svg>
+) : id === 'arch-linux' ? (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M12 3 4 20c2.2-1.4 4.5-2.2 6.5-2.5L12 14l1.5 3.5c2 .3 4.3 1.1 6.5 2.5L12 3Z" stroke-linejoin="round" />
+  </svg>
+) : (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="12" cy="12" r="2.5" />
+  </svg>
+)}

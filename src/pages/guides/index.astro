@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/os';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title="Installation Guides"
+  description="Practical offline-ready guides for dual-booting, backing up data before disk changes, and troubleshooting OS installations."
+>
+  <section class="section-tight section-band">
+    <div class="container">
+      <h1 class="measure">Installation Guides</h1>
+      <p class="measure mb-0">
+        Short, factual checklists cached offline by the service worker once you visit isohub.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="guide-ledger">
+        <a class="guide-ledger-item" href={withBase('guides/backup/', base)}>
+          <h2 class="mb-0">Pre-install backup</h2>
+          <p class="small mb-0">Copy personal files, export browser data, and save BitLocker recovery keys before modifying disks.</p>
+          <span class="small muted">Read guide</span>
+        </a>
+        <a class="guide-ledger-item" href={withBase('guides/dual-boot/', base)}>
+          <h2 class="mb-0">Dual-booting safely</h2>
+          <p class="small mb-0">Install Linux alongside Windows on UEFI systems without breaking your bootloader.</p>
+          <span class="small muted">Read guide</span>
+        </a>
+        <a class="guide-ledger-item" href={withBase('guides/troubleshooting/', base)}>
+          <h2 class="mb-0">Troubleshooting</h2>
+          <p class="small mb-0">Fix USB boot failures, Secure Boot MOK prompts, checksum mismatches, and missing Wi-Fi.</p>
+          <span class="small muted">Read guide</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

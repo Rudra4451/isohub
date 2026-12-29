@@ -1,0 +1,60 @@
+{
+  "id": "arch-linux",
+  "name": "Arch Linux",
+  "shortName": "Arch",
+  "vendor": "Arch Linux",
+  "category": "linux",
+  "tier": "distro",
+  "version": "Rolling",
+  "releaseDate": "2002-03-11",
+  "endOfSupport": null,
+  "supportNote": "Rolling release model: keep your system updated continuously via pacman.",
+  "license": "free",
+  "licenseLabel": "Free & open source",
+  "architecture": ["x86_64"],
+  "summary": "Minimal, do-it-yourself rolling-release Linux distribution known for the Arch Wiki and full control over installed packages.",
+  "tagline": "Minimal rolling release for experienced Linux users.",
+  "tags": ["Rolling", "DIY", "Advanced", "Minimal"],
+  "officialUrl": "https://archlinux.org/download/",
+  "checksumUrl": "https://archlinux.org/download/",
+  "downloadOptions": [
+    {
+      "name": "Arch Linux Monthly ISO",
+      "description": "Minimal command-line installation environment updated monthly.",
+      "url": "https://archlinux.org/download/"
+    }
+  ],
+  "requirements": {
+    "cpu": "x86_64 compatible processor",
+    "ramMinGb": 1,
+    "ramLabel": "512 MB minimum (2 GB+ for live install)",
+    "storageMinGb": 2,
+    "storageLabel": "2 GB minimum (20 GB+ for desktop use)",
+    "display": "Standard VGA/UEFI display",
+    "tpm": "not-required",
+    "secureBoot": "Not enabled by default (manual setup supported via sbctl)",
+    "firmware": "UEFI or Legacy BIOS"
+  },
+  "ratings": {
+    "beginner": 1,
+    "gaming": 4,
+    "privacy": 5,
+    "oldHardware": 5,
+    "customization": 5,
+    "development": 5
+  },
+  "strengths": [
+    "Always-current kernel, drivers, and packages with no major version jumps",
+    "Complete control over every component and exceptionally thorough Arch Wiki"
+  ],
+  "tradeOffs": [
+    "Requires comfort with the command line, partitioning, and manual maintenance",
+    "Secure Boot requires manual key setup if you want it enabled"
+  ],
+  "installSteps": [
+    { "title": "Download and verify ISO", "detail": "Download the latest monthly ISO and verify its PGP signature or SHA-256 hash." },
+    { "title": "Follow the Installation Guide", "detail": "Boot the ISO and follow the official Arch Wiki installation guide or archinstall script." }
+  ],
+  "lastVerified": "2026-12-29",
+  "verificationNote": "Verified official download page and rolling-release requirements on archlinux.org."
+}

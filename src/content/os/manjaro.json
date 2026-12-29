@@ -1,0 +1,60 @@
+{
+  "id": "manjaro",
+  "name": "Manjaro Linux",
+  "shortName": "Manjaro",
+  "vendor": "Manjaro GmbH & Co. KG",
+  "category": "linux",
+  "tier": "distro",
+  "version": "Rolling",
+  "releaseDate": "2011-07-10",
+  "endOfSupport": null,
+  "supportNote": "Rolling release based on Arch Linux with held-back stable testing branches.",
+  "license": "free",
+  "licenseLabel": "Free & open source",
+  "architecture": ["x86_64", "arm64"],
+  "summary": "Arch-based rolling distribution with a graphical installer, hardware detection tool, and delayed package updates for extra testing.",
+  "tagline": "Arch-based rolling desktop with a graphical installer.",
+  "tags": ["Arch-based", "Rolling", "Graphical Installer"],
+  "officialUrl": "https://manjaro.org/products/download/x86",
+  "checksumUrl": "https://manjaro.org/products/download/x86",
+  "downloadOptions": [
+    {
+      "name": "Manjaro Plasma, GNOME, or Xfce ISO",
+      "description": "Official x86_64 desktop editions with SHA-256 checksums.",
+      "url": "https://manjaro.org/products/download/x86"
+    }
+  ],
+  "requirements": {
+    "cpu": "1 GHz+ 64-bit processor",
+    "ramMinGb": 1,
+    "ramLabel": "1 GB minimum (4 GB+ recommended)",
+    "storageMinGb": 30,
+    "storageLabel": "30 GB minimum",
+    "display": "1024 x 768 minimum",
+    "tpm": "not-required",
+    "secureBoot": "Limited default support; may require manual setup or disabling",
+    "firmware": "UEFI or Legacy BIOS"
+  },
+  "ratings": {
+    "beginner": 3,
+    "gaming": 4,
+    "privacy": 4,
+    "oldHardware": 4,
+    "customization": 5,
+    "development": 4
+  },
+  "strengths": [
+    "Easy graphical installer and kernel switcher built on the Arch ecosystem",
+    "Choice of Plasma, GNOME, and lightweight Xfce official editions"
+  ],
+  "tradeOffs": [
+    "Held-back packages can occasionally conflict with AUR packages built against Arch",
+    "Secure Boot is not enabled out of the box on standard ISOs"
+  ],
+  "installSteps": [
+    { "title": "Choose a desktop edition", "detail": "Download Plasma, GNOME, or Xfce from manjaro.org." },
+    { "title": "Flash and install", "detail": "Verify the SHA-256 checksum, flash to USB, and run the Calamares installer." }
+  ],
+  "lastVerified": "2026-12-29",
+  "verificationNote": "Verified official download page and rolling-release details on manjaro.org."
+}

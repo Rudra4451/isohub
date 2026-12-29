@@ -1,0 +1,67 @@
+---
+import type { OsEntryData } from '../content.config';
+import { getSupportInfo, withBase } from '../lib/os';
+import OsLogo from './OsLogo.astro';
+
+interface Props {
+  os: OsEntryData;
+}
+
+const { os } = Astro.props;
+const support = getSupportInfo(os);
+const badgeClass =
+  support.status === 'ended'
+    ? 'badge badge-err'
+    : support.status === 'ending-soon'
+      ? 'badge badge-warn'
+      : support.status === 'supported'
+        ? 'badge badge-ok'
+        : 'badge';
+
+const base = import.meta.env.BASE_URL;
+const detailHref = withBase(`os/${os.id}/`, base);
+---
+
+<article
+  class="os-card"
+  data-os-card
+  data-id={os.id}
+  data-category={os.category}
+  data-license={os.license}
+  data-tpm={os.requirements.tpm}
+  data-search={`${os.name} ${os.vendor} ${os.version} ${os.codename ?? ''} ${os.summary} ${os.tags.join(' ')}`.toLowerCase()}
+>
+  <div class="os-card-head">
+    <div class="os-card-title-group">
+      <div class="os-logo-wrap">
+        <OsLogo id={os.id} size={22} />
+      </div>
+      <div>
+        <h3 class="os-card-name">{os.name}</h3>
+        <div class="os-card-meta">
+          {os.version}{os.codename ? ` (${os.codename})` : ''} · {os.vendor}
+        </div>
+      </div>
+    </div>
+    <span class={badgeClass}>{support.label}</span>
+  </div>
+
+  <p class="os-card-summary">{os.summary}</p>
+
+  <div class="os-card-facts">
+    <span class="badge">{os.licenseLabel}</span>
+    <span class="badge">{os.architecture.join(', ')}</span>
+  </div>
+
+  <div class="os-card-actions">
+    <a class="btn btn-primary btn-sm" href={detailHref}>Download &amp; guide</a>
+    <a
+      class="btn btn-secondary btn-sm"
+      href={os.officialUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Official site
+    </a>
+  </div>
+</article>
