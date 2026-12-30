@@ -1,5 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <path d="M14.5 4A12 12 0 1 0 28 17.5h-6.5a5.5 5.5 0 1 1-7-7V4Z" fill="#10142B"/>
-  <path d="M18.2 2.2A12 12 0 0 1 29.8 13.8h-6.4a5.5 5.5 0 0 0-5.2-5.2V2.2Z" fill="#2B45FF"/>
-  <rect x="12.5" y="12.5" width="6.5" height="6.5" rx="1" fill="#10142B"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <clipPath id="dc">
+      <circle cx="28" cy="30" r="24" />
+    </clipPath>
+    <mask id="dm">
+      <rect width="64" height="64" fill="#ffffff" />
+      <path d="M46 31 L64 56 L28 56 Z" fill="#000000" />
+      <rect x="29" y="51" width="32" height="11" rx="2" fill="#000000" />
+      <circle cx="28" cy="30" r="6.5" fill="#000000" />
+    </mask>
+  </defs>
+  <g mask="url(#dm)">
+    <circle cx="28" cy="30" r="24" fill="#CFD7E3" />
+    <g clip-path="url(#dc)">
+      <path d="M28 30 L42 7 L53 19 Z" fill="#2B45FF" />
+      <path d="M28 30 L14 53 L3 41 Z" fill="#2B45FF" />
+    </g>
+    <circle cx="28" cy="30" r="10.2" fill="#E2E7EF" stroke="#FFFFFF" stroke-width="2.4" />
+  </g>
+  <path d="M46 35.5 L57.5 49.5 H34.5 Z" fill="#FFD43B" stroke="#FFD43B" stroke-width="1.6" stroke-linejoin="round" />
+  <rect x="34" y="53" width="24" height="5" rx="1.2" fill="#FFD43B" />
 </svg>

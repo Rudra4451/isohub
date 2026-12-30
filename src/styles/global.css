@@ -12,15 +12,15 @@
 /* ── Design Tokens: Neutral surfaces + Cobalt actions + Per-OS accents ── */
 :root {
   color-scheme: light;
-  --bg: #f5f7fb;
-  --surface: #ffffff;
-  --surface-alt: #ebeef5;
-  --surface-hover: #e1e6f0;
+  --bg: #eaecef;
+  --surface: #f4f5f7;
+  --surface-alt: #e2e5ec;
+  --surface-hover: #d8dce6;
   --ink: #10142b;
-  --ink-2: #3a415c;
-  --ink-muted: #565f7a;
-  --border: #d5dbe8;
-  --border-strong: #b6c0d4;
+  --ink-2: #333a54;
+  --ink-muted: #4b5369;
+  --border: #c7cdd9;
+  --border-strong: #a8b1c4;
 
   --cobalt: #2b45ff;
   --cobalt-hover: #1f35d6;
@@ -29,6 +29,13 @@
 
   --signal: #ffd43b;
   --signal-ink: #10142b;
+
+  /* Brand logo tokens (light) */
+  --logo-disc: #cfd7e3;
+  --logo-ring: #e2e7ef;
+  --logo-wedge: #2b45ff;
+  --logo-eject: #ffd43b;
+  --logo-hub-text: var(--cobalt);
 
   /* Active OS accent defaults to cobalt */
   --os-accent: var(--cobalt);
@@ -63,33 +70,66 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
+  --space-9: 96px;
+
+  /* 12-col desktop / 4-col mobile grid system */
+  --grid-cols: 4;
+  --grid-gap: 16px;
+  --grid-margin: 20px;
+
+  /* Typography scale */
+  --type-display: clamp(2rem, 4.1vw, 3.35rem);
+  --type-h2: clamp(1.45rem, 2.5vw, 2rem);
+  --type-h3: 1.125rem;
+  --type-body: 1rem;
+  --type-sm: 0.875rem;
+  --type-meta: 0.75rem;
+  --lh-display: 1.04;
+  --lh-heading: 1.16;
+  --lh-body: 1.55;
+  --ls-display: -0.032em;
+
+  /* Motion & micro-interaction tokens */
+  --t-fast: 140ms;
+  --t-base: 220ms;
+  --t-enter: 380ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --press-scale: 0.97;
+  --hover-shift: 2px;
 
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 16px;
 
-  --max-width: 1180px;
-  --measure: 64ch;
+  --max-width: 1440px;
+  --measure: 65ch;
   --header-height: 64px;
-  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease: var(--ease-out);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0d1020;
-  --surface: #14182c;
-  --surface-alt: #1c223d;
-  --surface-hover: #252c4e;
-  --ink: #f2f5fc;
-  --ink-2: #cbd3e6;
-  --ink-muted: #98a3c0;
-  --border: #2b3354;
-  --border-strong: #3e4870;
+  --bg: #111622;
+  --surface: #171d2b;
+  --surface-alt: #1e2638;
+  --surface-hover: #263046;
+  --ink: #f3f4f6;
+  --ink-2: #d4dae3;
+  --ink-muted: #a6adbb;
+  --border: #303847;
+  --border-strong: #434e63;
 
-  --cobalt: #8ea0ff;
-  --cobalt-hover: #a8b7ff;
-  --cobalt-soft: #1b2452;
-  --cobalt-ink: #0b1024;
+  --cobalt: #8fa8da;
+  --cobalt-hover: #a8bce3;
+  --cobalt-soft: #1d273b;
+  --cobalt-ink: #0e1420;
+
+  /* Brand logo tokens (dark) */
+  --logo-disc: #364156;
+  --logo-ring: #47546e;
+  --logo-wedge: #7892c8;
+  --logo-eject: #ffd43b;
+  --logo-hub-text: #9bb1de;
 
   --os-accent: var(--cobalt);
   --os-accent-soft: var(--cobalt-soft);
@@ -401,10 +441,14 @@ kbd {
   width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0 var(--space-4);
+  padding-inline: var(--grid-margin);
 }
-@media (min-width: 640px) {
-  .container { padding: 0 var(--space-5); }
+@media (min-width: 1024px) {
+  :root {
+    --grid-cols: 12;
+    --grid-gap: 24px;
+    --grid-margin: 72px;
+  }
 }
 
 .section { padding: var(--space-7) 0; }
@@ -487,9 +531,18 @@ kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
+}
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.brand-hub {
+  color: var(--logo-hub-text);
 }
 
 .nav-desktop {
@@ -585,15 +638,25 @@ kbd {
 
 .hero-grid {
   display: grid;
-  gap: var(--space-4);
-  grid-template-columns: 1fr;
+  gap: var(--grid-gap);
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
   align-items: center;
 }
-@media (min-width: 960px) {
-  .hero-grid {
-    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
-    gap: var(--space-6);
-    align-items: center;
+.hero-copy {
+  grid-column: 1 / -1;
+}
+.drive-workbench {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .hero-copy {
+    grid-column: 1 / span 5;
+  }
+  .drive-workbench {
+    grid-column: 6 / span 7;
   }
 }
 
@@ -962,7 +1025,14 @@ kbd {
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+.btn:active:not(:disabled) {
+  transform: scale(var(--press-scale));
 }
 
 .btn-primary {
@@ -1558,4 +1628,68 @@ tr.is-diff th {
   width: 100%;
   min-width: 160px;
   height: 18px;
+}
+
+/* ── Staggered Hero Entrance (pure CSS, never hides content without JS) ── */
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-stagger {
+  animation: hero-enter var(--t-enter) var(--ease-out) both;
+}
+.hero-stagger-1 { animation-delay: 0ms; }
+.hero-stagger-2 { animation-delay: 100ms; }
+.hero-stagger-3 { animation-delay: 200ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-stagger {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Quieter inactive Drive Bay cartridges (without dropping text contrast below 4.5:1) */
+.drive-btn[aria-selected="false"] {
+  background: var(--surface-alt);
+  color: var(--ink-2);
+}
+.drive-btn[aria-selected="false"]:hover,
+.drive-btn[aria-selected="false"]:focus-visible {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+/* Dev-only 12-column / 4-column grid overlay (toggle with 'G') */
+.dev-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+.dev-grid-inner {
+  display: grid;
+  height: 100%;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+.dev-grid-col {
+  background: rgba(43, 69, 255, 0.07);
+  border-inline: 1px dashed rgba(43, 69, 255, 0.25);
+}
+.dev-grid-col:nth-child(n + 5) {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .dev-grid-col:nth-child(n + 5) {
+    display: block;
+  }
 }

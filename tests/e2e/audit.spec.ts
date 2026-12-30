@@ -32,6 +32,7 @@ test.describe('axe-core accessibility audit (light & dark)', () => {
   for (const route of ALL_ROUTES) {
     test(`/${route} has zero serious/critical axe violations in light and dark themes`, async ({ page }) => {
       await page.goto(route);
+      await page.waitForTimeout(700);
 
       for (const theme of ['light', 'dark'] as const) {
         await page.evaluate((t) => {

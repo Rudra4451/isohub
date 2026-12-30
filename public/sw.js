@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isohub-v3-static';
+const CACHE_NAME = 'isohub-v6-static';
 const BASE = '/isohub/';
 const PRECACHE_URLS = [
   `${BASE}`,

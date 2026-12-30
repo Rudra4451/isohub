@@ -1,0 +1,28 @@
+---
+// Development-only 12-column (desktop) / 4-column (mobile) grid overlay.
+// Press 'G' to toggle. Never rendered in production builds.
+---
+
+<div id="dev-grid-overlay" class="dev-grid-overlay" aria-hidden="true" hidden>
+  <div class="container dev-grid-inner">
+    {Array.from({ length: 12 }).map(() => (
+      <div class="dev-grid-col" />
+    ))}
+  </div>
+</div>
+
+<script>
+  const overlay = document.getElementById('dev-grid-overlay');
+  if (overlay) {
+    document.addEventListener('keydown', (e) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+        return;
+      }
+      if (e.key.toLowerCase() === 'g' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        overlay.hidden = !overlay.hidden;
+      }
+    });
+  }
+</script>

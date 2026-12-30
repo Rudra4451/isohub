@@ -4,19 +4,76 @@ interface Props {
   monochrome?: boolean;
 }
 
-const { size = 26, monochrome = false } = Astro.props;
-const ringFill = monochrome ? 'currentColor' : 'var(--ink)';
-const ejectFill = monochrome ? 'currentColor' : 'var(--cobalt)';
+const { size = 30, monochrome = false } = Astro.props;
+const uid = `isohub-disc-${size}-${monochrome ? 'm' : 'c'}`;
 ---
 
 <svg
   width={size}
   height={size}
-  viewBox="0 0 32 32"
+  viewBox="0 0 64 64"
   fill="none"
   aria-hidden="true"
 >
-  <path d="M14.5 4A12 12 0 1 0 28 17.5h-6.5a5.5 5.5 0 1 1-7-7V4Z" fill={ringFill} />
-  <path d="M18.2 2.2A12 12 0 0 1 29.8 13.8h-6.4a5.5 5.5 0 0 0-5.2-5.2V2.2Z" fill={ejectFill} />
-  <rect x="12.5" y="12.5" width="6.5" height="6.5" rx="1" fill={ringFill} />
+  <defs>
+    <clipPath id={`${uid}-clip`}>
+      <circle cx="28" cy="30" r="24" />
+    </clipPath>
+    <mask id={`${uid}-mask`}>
+      <rect width="64" height="64" fill="#ffffff" />
+      <!-- Cutout behind eject icon -->
+      <path d="M46 31 L64 56 L28 56 Z" fill="#000000" />
+      <rect x="29" y="51" width="32" height="11" rx="2" fill="#000000" />
+      <!-- Hollow center hub -->
+      <circle cx="28" cy="30" r="6.5" fill="#000000" />
+    </mask>
+  </defs>
+
+  <g mask={`url(#${uid}-mask)`}>
+    <!-- Optical disc body -->
+    <circle
+      cx="28"
+      cy="30"
+      r="24"
+      fill={monochrome ? 'currentColor' : 'var(--logo-disc)'}
+      opacity={monochrome ? '0.32' : '1'}
+    />
+    <!-- Two opposing diagonal blue sheen wedges -->
+    <g clip-path={`url(#${uid}-clip)`}>
+      <path
+        d="M28 30 L42 7 L53 19 Z"
+        fill={monochrome ? 'currentColor' : 'var(--logo-wedge)'}
+      />
+      <path
+        d="M28 30 L14 53 L3 41 Z"
+        fill={monochrome ? 'currentColor' : 'var(--logo-wedge)'}
+      />
+    </g>
+    <!-- Inner hub ring -->
+    <circle
+      cx="28"
+      cy="30"
+      r="10.2"
+      fill={monochrome ? 'currentColor' : 'var(--logo-ring)'}
+      stroke={monochrome ? 'currentColor' : 'var(--surface)'}
+      stroke-width="2.4"
+    />
+  </g>
+
+  <!-- Orange eject glyph (triangle + bar) -->
+  <path
+    d="M46 35.5 L57.5 49.5 H34.5 Z"
+    fill={monochrome ? 'currentColor' : 'var(--logo-eject)'}
+    stroke={monochrome ? 'currentColor' : 'var(--logo-eject)'}
+    stroke-width="1.6"
+    stroke-linejoin="round"
+  />
+  <rect
+    x="34"
+    y="53"
+    width="24"
+    height="5"
+    rx="1.2"
+    fill={monochrome ? 'currentColor' : 'var(--logo-eject)'}
+  />
 </svg>

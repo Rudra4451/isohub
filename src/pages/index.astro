@@ -85,20 +85,20 @@ const otherEntries = allEntries.filter(
 >
   <section class="hero-workbench" aria-labelledby="hero-heading">
     <div class="container hero-grid">
-      <div>
-        <h1 id="hero-heading" class="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-heading" class="hero-title hero-stagger hero-stagger-1">
           Choose your next operating system
         </h1>
-        <p class="hero-lead">
+        <p class="hero-lead hero-stagger hero-stagger-2">
           Select a drive to check version, support status, and hardware requirements. Every download opens the vendor's official page.
         </p>
-        <p class="hero-meta-line">
+        <p class="hero-meta-line hero-stagger hero-stagger-2">
           Verified <span class="mono">{lastVerified}</span> · No mirrors · No tracking cookies
         </p>
       </div>
 
       <div
-        class="drive-workbench"
+        class="drive-workbench hero-stagger hero-stagger-3"
         id="os-selector"
         data-items={JSON.stringify(selectorItems)}
         data-os-theme={defaultOs.id}
